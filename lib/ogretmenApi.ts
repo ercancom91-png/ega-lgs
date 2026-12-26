@@ -46,6 +46,30 @@ export function ogretmenOturumYaz(oturum: OgretmenOturumu | null) {
   }
 }
 
+/**
+ * Ağ API'si yoksa (ör. GitHub Pages statik barındırma) isteği tarayıcı içi demo
+ * sunucusuna yönlendirir. Rider/Next sunucu modu çalışırken bu yol kullanılmaz.
+ */
+async function tarayiciDemoIstek<T>(
+  url: string,
+  init: RequestInit
+): Promise<ApiYanit<T> | null> {
+  try {
+    const { tarayiciApiIstek } = await import("./tarayiciSunucu");
+    const res = await tarayiciApiIstek(url, init);
+    const metin = await res.text();
+    let veri: Record<string, unknown> = {};
+    try {
+      veri = metin ? JSON.parse(metin) : {};
+    } catch {
+      return null;
+    }
+    return { ...(veri as ApiYanit<T>), durum: res.status };
+  } catch {
+    return null;
+  }
+}
+
 async function istek<T = Record<string, unknown>>(
   url: string,
   init: RequestInit
@@ -57,22 +81,27 @@ async function istek<T = Record<string, unknown>>(
     try {
       veri = metin ? JSON.parse(metin) : {};
     } catch {
-      // Sunucu JSON yerine HTML döndürdü (ör. statik barındırma / 404)
+      // Sunucu JSON yerine HTML döndürdü (ör. statik barındırma / 404):
+      // tarayıcı içi demo sunucusunu dene.
+      const demo = await tarayiciDemoIstek<T>(url, init);
+      if (demo) return demo;
       return {
         ok: false,
         cevrimdisi: true,
         durum: res.status,
         mesaj:
-          "Sunucuya ulaşılamadı. Giriş, kayıt ve öğretmen paneli sunucu modunda çalışır: proje klasöründe `npm run dev` komutunu çalıştırın.",
+          "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin veya proje klasöründe `npm run dev` komutuyla sunucuyu başlatın.",
       };
     }
     return { ...(veri as ApiYanit<T>), durum: res.status };
   } catch {
+    const demo = await tarayiciDemoIstek<T>(url, init);
+    if (demo) return demo;
     return {
       ok: false,
       cevrimdisi: true,
       mesaj:
-        "Sunucuya bağlanılamadı. İnternet bağlantınızı ve uygulamanın sunucu modunda (npm run dev) çalıştığını kontrol edin.",
+        "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin veya proje klasöründe `npm run dev` komutuyla sunucuyu başlatın.",
     };
   }
 }
@@ -165,13 +194,30 @@ export async function ogretmenKayitIstek(bilgi: {
 export async function ogretmenCikisIstek(): Promise<void> {
   const oturum = ogretmenOturumAl();
   if (oturum?.token) {
+    const init: RequestInit = {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${oturum.token}` },
+    };
     try {
-      await fetch(`${TABAN}/api/ogretmen/ben`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${oturum.token}` },
-      });
+      const res = await fetch(`${TABAN}/api/ogretmen/ben`, init);
+      if (!res.ok) {
+        // Statik barındırmada ağ API'si yerine tarayıcı demo sunucusuna düş.
+        const demo = await tarayiciDemoIstek(
+          `${TABAN}/api/ogretmen/ben`,
+          init
+        );
+        void demo;
+      }
     } catch {
-      /* sunucu erişilemese bile yerel oturum silinir */
+      try {
+        const demo = await tarayiciDemoIstek(
+          `${TABAN}/api/ogretmen/ben`,
+          init
+        );
+        void demo;
+      } catch {
+        /* sunucu erişilemese bile yerel oturum silinir */
+      }
     }
   }
   ogretmenOturumYaz(null);

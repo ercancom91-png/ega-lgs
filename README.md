@@ -35,7 +35,9 @@ npm run build    # Üretim derlemesi (out/)
 
 ## Demo / Test Hesapları
 
-Giriş ve öğretmen paneli sunucu modunda (`npm run dev`) çalışır. Hazır demo hesapları:
+Giriş ve öğretmen paneli hem sunucu modunda (`npm run dev` ya da Rider C# API: `http://localhost:5180`) hem de **GitHub Pages** statik sitesinde çalışır. GitHub Pages yalnızca statik dosya sunduğu için orada API bulunmaz; aynı iş mantığı tarayıcı içindeki demo sunucusuyla (`lib/tarayiciSunucu.ts`) yürütülür ve veriler o tarayıcının `localStorage` alanında (`ega.lgs.tarayici.depo.v1`) saklanır. Tarayıcıdaki demo verisini sıfırlamak için site verilerini temizlemeniz yeterlidir.
+
+Hazır demo hesapları:
 
 | Rol | Ad Soyad | Kullanıcı Adı | Parola | Sınıf / Branş |
 |---|---|---|---|---|
@@ -51,4 +53,5 @@ Giriş ve öğretmen paneli sunucu modunda (`npm run dev`) çalışır. Hazır d
 - Girişte **kullanıcı adı** (e-postanın `@` öncesi) veya tam e-posta kullanılabilir. Öğretmen ve öğrenci hesapları ayrıdır: öğretmen kullanıcı adı öğrenci girişinde **"Böyle bir öğrenci yok."**, öğrenci kullanıcı adı öğretmen girişinde **"Böyle bir öğretmen hesabı yok."** hatası verir.
 - Öğrenci girişi: `/giris/` · Öğretmen girişi: `/ogretmen/giris/`
 - Demo hesapları, sınıfları (katılım kodlarıyla), ödev/deneme içeriklerini ve örnek teslimleri sıfırdan üretmek için: `node tools/demo-kullanicilar.mjs` (eski `@ega.test` kayıtlarını temizler, gerçek hesaplara dokunmaz).
+- Tarayıcı içi demo sunucusunun tohum verisini (yalnızca `@ega.test` hesapları) Rider deposundan yeniden üretmek için: `node tools/tarayici-demo-veri.mjs` → `lib/tarayiciDemoVeri.json`. Tohum değiştikten sonra tarayıcılardaki eski demo deposunun yenilenmesi için `lib/oracleTarayici.ts` içindeki `DEMO_SURUM` değerini artırın.
 - Giriş bilgileri PDF'i: `EGA-Test-Kullanicilari.pdf` — yeniden üretmek için: `/usr/bin/python3 tools/test-kullanicilari-pdf.py`

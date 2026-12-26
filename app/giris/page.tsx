@@ -355,6 +355,11 @@ export default function GirisSayfasi() {
                   Hemen ücretsiz kayıt ol →
                 </button>
               </div>
+
+              <div className="small muted" style={{ paddingTop: 4 }}>
+                Öğretmen misiniz?{" "}
+                <Link href="/ogretmen/giris/">Öğretmen Paneli girişi →</Link>
+              </div>
             </form>
           ) : kayitAdim === "bilgi" ? (
             <form onSubmit={kodGonder} className="stack" style={{ gap: 15 }}>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   epostaDogrulamaKoduGonder,
@@ -298,6 +299,13 @@ export default function GirisKayitModal({
               >
                 Hemen kayıt ol →
               </button>
+            </div>
+
+            <div className="small muted" style={{ paddingTop: 2 }}>
+              Öğretmen misiniz?{" "}
+              <Link href="/ogretmen/giris/" onClick={kapat}>
+                Öğretmen Paneli girişi →
+              </Link>
             </div>
           </form>
         ) : kayitAdim === "bilgi" ? (

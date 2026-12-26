@@ -1,0 +1,503 @@
+{
+  "egaKullanicilar": [
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "ad": "Elif",
+      "soyad": "Kaya",
+      "eposta": "elif.kaya@ega.test",
+      "parolaHash": "deab360ccdf178b55d87b0a166155323939c7fda0f65b38e34ef70fbd50d06a2",
+      "parolaTuz": "f8bb4ff83559719625f667272750d274",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.029+00:00",
+      "sonGirisTarihi": "2026-12-26T11:01:50.08161+00:00"
+    },
+    {
+      "kullaniciId": "USR-003B172E0CCE38FE",
+      "ad": "Emre",
+      "soyad": "Demir",
+      "eposta": "emre.demir@ega.test",
+      "parolaHash": "4d889c624d8c998dff39581998fe50bc85c7b163afd388cc2d103f481a816944",
+      "parolaTuz": "e5f01ae27e796fcb64a62435ecb4777b",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.106+00:00",
+      "sonGirisTarihi": "2026-12-26T10:27:36.115+00:00"
+    },
+    {
+      "kullaniciId": "USR-1B91D76E1DD00DFD",
+      "ad": "Zeynep",
+      "soyad": "Şahin",
+      "eposta": "zeynep.sahin@ega.test",
+      "parolaHash": "db44ed6887aae481a938444a156029949f62812d3604e24cd6fb8283e8fa2bfd",
+      "parolaTuz": "c91f6de6b0228fed1733327aaca69fde",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.125+00:00",
+      "sonGirisTarihi": "2026-12-26T10:27:36.135+00:00"
+    },
+    {
+      "kullaniciId": "USR-E16FF9C6264D3857",
+      "ad": "Mert",
+      "soyad": "Çelik",
+      "eposta": "mert.celik@ega.test",
+      "parolaHash": "ec54269db413c44706f7bcbf6dda38e24cd0e3659b94e79f151c32288cd4d326",
+      "parolaTuz": "6b9686d370d4c5b4adac98f6cbcb3941",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.146+00:00",
+      "sonGirisTarihi": "2026-12-26T10:27:36.155+00:00"
+    },
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "ad": "Selin",
+      "soyad": "Arslan",
+      "eposta": "selin.arslan@ega.test",
+      "parolaHash": "d77c7309ab04e3acdbedd7d2c9a4aa7138b6264958e7718199e7e69c93d8c082",
+      "parolaTuz": "b046718f6772672bdc01ebb19c63e72b",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.17+00:00",
+      "sonGirisTarihi": "2026-12-26T10:27:36.185+00:00"
+    },
+    {
+      "kullaniciId": "USR-8CE30149F811FCBC",
+      "ad": "Can",
+      "soyad": "Aydın",
+      "eposta": "can.aydin@ega.test",
+      "parolaHash": "0bf7eff0d6b84aba8d2b77f8538514f76e32c886327691e972c231b332a25297",
+      "parolaTuz": "4586a28af81208c794ce158a40634c62",
+      "fotoClob": null,
+      "hedefPuan": 450,
+      "hedefGunlukSoru": 40,
+      "aktifGun": null,
+      "seriUzunluk": 0,
+      "enUzunSeri": 0,
+      "kayitTarihi": "2026-12-26T10:27:36.203+00:00",
+      "sonGirisTarihi": "2026-12-26T10:27:36.218+00:00"
+    }
+  ],
+  "egaOturumlar": [],
+  "egaCozulenSorular": [
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "soruId": "odev:ODV-5F3DE8F555C43541:s-my49zp8r-16-ofxo",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "soruId": "odev:ODV-5F3DE8F555C43541:s-my49zp8r-17-xjr8",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "soruId": "odev:ODV-5F3DE8F555C43541:s-my49zp8r-18-65sn",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "soruId": "odev:ODV-5F3DE8F555C43541:s-my49zp8r-1a-7r01",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "soruId": "odev:ODV-CAFA574F134F7BDC:s-my49zp8r-4-pyuo",
+      "dogruAdet": 0,
+      "yanlisAdet": 1,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "soruId": "odev:ODV-CAFA574F134F7BDC:s-my49zp8r-5-582t",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "soruId": "odev:ODV-CAFA574F134F7BDC:s-my49zp8r-6-a3ap",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "soruId": "odev:ODV-CAFA574F134F7BDC:s-my49zp8r-8-za3x",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "soruId": "odev:ODV-CAFA574F134F7BDC:s-my49zp8r-c-ilvd",
+      "dogruAdet": 1,
+      "yanlisAdet": 0,
+      "bosAdet": 0,
+      "sonCozumUnix": 1798280856
+    }
+  ],
+  "egaGunlukAktivite": [
+    {
+      "kullaniciId": "USR-B98C2B45C6491CDA",
+      "tarihStr": "2026-12-26",
+      "cozulenSoru": 4,
+      "dogruSayisi": 4,
+      "yanlisSayisi": 0
+    },
+    {
+      "kullaniciId": "USR-36DD93A58F078462",
+      "tarihStr": "2026-12-26",
+      "cozulenSoru": 5,
+      "dogruSayisi": 4,
+      "yanlisSayisi": 1
+    }
+  ],
+  "egaDenemeSonuclari": [],
+  "egaKullaniciRozetleri": [],
+  "egaDogrulamaKodlari": [],
+  "egaOgretmenler": [
+    {
+      "ogretmenId": "OGT-4133C0F1B9E0051C",
+      "ad": "Ayşe",
+      "soyad": "Yılmaz",
+      "eposta": "ayse.yilmaz@ega.test",
+      "parolaHash": "a2e6d0be157eacf4a5bac78a33a0c0a01463549ac8d8fe068fa0c7260e58406c",
+      "parolaTuz": "955715f83201f0155b59faabb3f55c4b",
+      "brans": "Matematik",
+      "okul": "Atatürk Ortaokulu",
+      "fotoClob": null,
+      "kayitTarihi": "2026-12-26T10:27:35.946Z",
+      "sonGirisTarihi": "2026-12-26T11:02:40.979Z"
+    },
+    {
+      "ogretmenId": "OGT-843DEDEDFD052C6C",
+      "ad": "Mehmet",
+      "soyad": "Kaya",
+      "eposta": "mehmet.kaya@ega.test",
+      "parolaHash": "92d0f3fc4dbab534798a60958865094bff20ee931fec4f17e19e865cfc4280aa",
+      "parolaTuz": "ad88c84d99e848576f89d4eae28534b7",
+      "brans": "Türkçe",
+      "okul": "Cumhuriyet Ortaokulu",
+      "fotoClob": null,
+      "kayitTarihi": "2026-12-26T10:27:35.968Z",
+      "sonGirisTarihi": "2026-12-26T11:01:39.612Z"
+    }
+  ],
+  "egaOgretmenOturumlar": [],
+  "egaSiniflar": [
+    {
+      "sinifId": "SNF-3F42A451632E2280",
+      "ogretmenId": "OGT-4133C0F1B9E0051C",
+      "ad": "8-A Matematik Grubu",
+      "aciklama": "8. sınıf matematik grubu – deneme ve ödev takibi",
+      "seviye": "8",
+      "katilimKodu": "NSRZX7",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.320Z"
+    },
+    {
+      "sinifId": "SNF-59A178E0A48E0839",
+      "ogretmenId": "OGT-843DEDEDFD052C6C",
+      "ad": "8-B Türkçe Grubu",
+      "aciklama": "8. sınıf Türkçe grubu – okuma ve dil bilgisi çalışmaları",
+      "seviye": "8",
+      "katilimKodu": "UYYPEF",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.332Z"
+    }
+  ],
+  "egaSinifOgrenciler": [
+    {
+      "sinifId": "SNF-3F42A451632E2280",
+      "ogrenciId": "USR-36DD93A58F078462",
+      "eklenmeTarihi": "2026-12-26T10:27:36.400Z"
+    },
+    {
+      "sinifId": "SNF-3F42A451632E2280",
+      "ogrenciId": "USR-003B172E0CCE38FE",
+      "eklenmeTarihi": "2026-12-26T10:27:36.412Z"
+    },
+    {
+      "sinifId": "SNF-3F42A451632E2280",
+      "ogrenciId": "USR-1B91D76E1DD00DFD",
+      "eklenmeTarihi": "2026-12-26T10:27:36.422Z"
+    },
+    {
+      "sinifId": "SNF-3F42A451632E2280",
+      "ogrenciId": "USR-E16FF9C6264D3857",
+      "eklenmeTarihi": "2026-12-26T10:27:36.433Z"
+    },
+    {
+      "sinifId": "SNF-59A178E0A48E0839",
+      "ogrenciId": "USR-B98C2B45C6491CDA",
+      "eklenmeTarihi": "2026-12-26T10:27:36.443Z"
+    },
+    {
+      "sinifId": "SNF-59A178E0A48E0839",
+      "ogrenciId": "USR-8CE30149F811FCBC",
+      "eklenmeTarihi": "2026-12-26T10:27:36.453Z"
+    }
+  ],
+  "egaOdevler": [
+    {
+      "odevId": "ODV-CAFA574F134F7BDC",
+      "ogretmenId": "OGT-4133C0F1B9E0051C",
+      "baslik": "Cebirsel İfadeler – Ödev 1",
+      "aciklama": "Cebirsel ifadeler, denklem çözme, doğru-yanlış, boşluk doldurma ve eşleştirme soruları.",
+      "tur": "odev",
+      "ders": "Matematik",
+      "sureDk": 20,
+      "sinifSeviyesi": "8",
+      "sorularJson": "[{\"id\":\"s-my49zp8r-4-pyuo\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>3x + 5 = 20 denkleminde x'in değeri kaçtır?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>3x = 20 − 5 = 15 olduğundan x = 15 ÷ 3 = <strong>5</strong> olur.</p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-0-mvbm\",\"metin\":\"3\"},{\"id\":\"o-my49zp8r-1-zliz\",\"metin\":\"4\"},{\"id\":\"o-my49zp8r-2-02ns\",\"metin\":\"5\"},{\"id\":\"o-my49zp8r-3-4y3q\",\"metin\":\"6\"}],\"dogru\":\"o-my49zp8r-2-02ns\"},{\"id\":\"s-my49zp8r-5-582t\",\"tip\":\"dogru_yanlis\",\"metinHtml\":\"<p>Her tam sayı aynı zamanda bir rasyonel sayıdır.</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Tam sayılar p/1 biçiminde yazılabildiği için rasyoneldir. İfade <strong>doğrudur</strong>.</p>\",\"dogru\":\"D\"},{\"id\":\"s-my49zp8r-6-a3ap\",\"tip\":\"bosluk_doldurma\",\"metinHtml\":\"<p>Bir sayının 4 katının 7 fazlası 27 ise bu sayı <strong>____</strong> olur.</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>4x + 7 = 27 → 4x = 20 → x = <strong>5</strong></p>\",\"bosluklar\":[{\"id\":\"b-my49zp8r-7-rxos\",\"cevaplar\":\"5\"}]},{\"id\":\"s-my49zp8r-8-za3x\",\"tip\":\"eslestirme\",\"metinHtml\":\"<p>Aşağıdaki cebirsel ifadeleri sözel karşılıklarıyla eşleştiriniz.</p>\",\"puan\":10,\"ciftler\":[{\"id\":\"c-my49zp8r-9-dw7h\",\"sol\":\"2x + 3\",\"sag\":\"Bir sayının 2 katının 3 fazlası\"},{\"id\":\"c-my49zp8r-a-ehh9\",\"sol\":\"x²\",\"sag\":\"Bir sayının karesi\"},{\"id\":\"c-my49zp8r-b-mncm\",\"sol\":\"3(x − 1)\",\"sag\":\"Bir sayının 1 eksiğinin 3 katı\"}]},{\"id\":\"s-my49zp8r-c-ilvd\",\"tip\":\"kisa_cevap\",\"metinHtml\":\"<p>5x − 2 = 3x + 8 denkleminde x kaçtır?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>5x − 3x = 8 + 2 → 2x = 10 → x = <strong>5</strong></p>\",\"kisaCevaplar\":\"5\"}]",
+      "durum": "yayinda",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.521Z",
+      "guncellenmeTarihi": "2026-12-26T10:27:36.592Z"
+    },
+    {
+      "odevId": "ODV-DEAAFCFFE8D087E9",
+      "ogretmenId": "OGT-4133C0F1B9E0051C",
+      "baslik": "Matematik Deneme Sınavı – 1",
+      "aciklama": "Üslü ifadeler, kareköklü ifadeler, veri analizi, olasılık ve alan hesabı.",
+      "tur": "deneme",
+      "ders": "Matematik",
+      "sureDk": 30,
+      "sinifSeviyesi": "8",
+      "sorularJson": "[{\"id\":\"s-my49zp8r-h-evna\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>2⁴ · 2³ işleminin sonucu aşağıdakilerden hangisidir?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Tabanlar aynı olduğunda üsler toplanır: 2⁴ · 2³ = 2<sup>4+3</sup> = <strong>2⁷</strong></p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-d-wy2z\",\"metin\":\"2⁶\"},{\"id\":\"o-my49zp8r-e-9yzm\",\"metin\":\"2⁷\"},{\"id\":\"o-my49zp8r-f-3xht\",\"metin\":\"2¹²\"},{\"id\":\"o-my49zp8r-g-ol9t\",\"metin\":\"4⁷\"}],\"dogru\":\"o-my49zp8r-e-9yzm\"},{\"id\":\"s-my49zp8r-m-sob5\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>√72 ifadesi aşağıdakilerden hangisine eşittir?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>√72 = √(36 · 2) = √36 · √2 = <strong>6√2</strong></p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-i-ushh\",\"metin\":\"2√6\"},{\"id\":\"o-my49zp8r-j-4ar3\",\"metin\":\"3√8\"},{\"id\":\"o-my49zp8r-k-uxu9\",\"metin\":\"6√2\"},{\"id\":\"o-my49zp8r-l-e62x\",\"metin\":\"8√3\"}],\"dogru\":\"o-my49zp8r-k-uxu9\"},{\"id\":\"s-my49zp8r-r-jh7a\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>Bir zar atıldığında üst yüze gelen sayının asal olma olasılığı kaçtır?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Zarda asal sayılar 2, 3 ve 5'tir. İstenen durum 3, tüm durumlar 6 → 3/6 = <strong>1/2</strong></p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-n-uk4d\",\"metin\":\"1/6\"},{\"id\":\"o-my49zp8r-o-e7hs\",\"metin\":\"1/3\"},{\"id\":\"o-my49zp8r-p-vakt\",\"metin\":\"1/2\"},{\"id\":\"o-my49zp8r-q-cakt\",\"metin\":\"2/3\"}],\"dogru\":\"o-my49zp8r-p-vakt\"},{\"id\":\"s-my49zp8r-w-msef\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>4, 7, 9, 12, 18 sayılarından oluşan veri grubunun ortancası (medyanı) kaçtır?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Veriler küçükten büyüğe sıralıdır ve tam ortadaki değer <strong>9</strong>'dur.</p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-s-p5yc\",\"metin\":\"7\"},{\"id\":\"o-my49zp8r-t-a4x8\",\"metin\":\"9\"},{\"id\":\"o-my49zp8r-u-f0vu\",\"metin\":\"10\"},{\"id\":\"o-my49zp8r-v-eenj\",\"metin\":\"12\"}],\"dogru\":\"o-my49zp8r-t-a4x8\"},{\"id\":\"s-my49zp8r-11-ed5f\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>Bir kenar uzunluğu √10 cm olan karenin alanı kaç cm²'dir?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Kare alanı = kenar × kenar = √10 · √10 = <strong>10</strong> cm²</p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-x-1xrc\",\"metin\":\"10\"},{\"id\":\"o-my49zp8r-y-m1tq\",\"metin\":\"20\"},{\"id\":\"o-my49zp8r-z-iym6\",\"metin\":\"100\"},{\"id\":\"o-my49zp8r-10-gspq\",\"metin\":\"√20\"}],\"dogru\":\"o-my49zp8r-x-1xrc\"}]",
+      "durum": "yayinda",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.606Z",
+      "guncellenmeTarihi": "2026-12-26T10:27:36.618Z"
+    },
+    {
+      "odevId": "ODV-5F3DE8F555C43541",
+      "ogretmenId": "OGT-843DEDEDFD052C6C",
+      "baslik": "Sözcükte Anlam – Çalışma Kağıdı",
+      "aciklama": "Sözcükte anlam, deyimler ve atasözleri.",
+      "tur": "calisma",
+      "ders": "Türkçe",
+      "sureDk": 15,
+      "sinifSeviyesi": "8",
+      "sorularJson": "[{\"id\":\"s-my49zp8r-16-ofxo\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>“Bu konuda <strong>ince</strong> bir düşüncesi olduğunu söyledi.” cümlesinde “ince” sözcüğü hangi anlamda kullanılmıştır?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>“İnce düşünce” ifadesinde sözcük gerçek anlamından uzaklaşarak <strong>ayrıntılı, derin</strong> anlamını kazanmıştır.</p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-12-vh5d\",\"metin\":\"Kalın olmayan\"},{\"id\":\"o-my49zp8r-13-4c63\",\"metin\":\"Ayrıntılı, derin\"},{\"id\":\"o-my49zp8r-14-6pgi\",\"metin\":\"Narin, zarif\"},{\"id\":\"o-my49zp8r-15-t2ig\",\"metin\":\"Özenli\"}],\"dogru\":\"o-my49zp8r-13-4c63\"},{\"id\":\"s-my49zp8r-17-xjr8\",\"tip\":\"dogru_yanlis\",\"metinHtml\":\"<p>Deyimler kalıplaşmış söz öbekleridir.</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Deyimler en az iki sözcükten oluşan, çoğunlukla gerçek anlamından uzaklaşmış kalıplaşmış söz öbekleridir. İfade <strong>doğrudur</strong>.</p>\",\"dogru\":\"D\"},{\"id\":\"s-my49zp8r-18-65sn\",\"tip\":\"bosluk_doldurma\",\"metinHtml\":\"<p>“Damlaya damlaya ____ olur.” atasözünde boş bırakılan yere gelmesi gereken sözcüğü yazınız.</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Atasözünün doğru biçimi: “Damlaya damlaya <strong>göl</strong> olur.”</p>\",\"bosluklar\":[{\"id\":\"b-my49zp8r-19-t5cc\",\"cevaplar\":\"göl\"}]},{\"id\":\"s-my49zp8r-1a-7r01\",\"tip\":\"kisa_cevap\",\"metinHtml\":\"<p>“Kitap okumak” ifadesindeki “okumak” sözcüğü gerçek mi mecaz mı anlamdadır? (gerçek / mecaz)</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Sözcük burada akla gelen ilk anlamıyla kullanıldığı için <strong>gerçek</strong> anlamdadır.</p>\",\"kisaCevaplar\":\"gerçek\"}]",
+      "durum": "yayinda",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.627Z",
+      "guncellenmeTarihi": "2026-12-26T10:27:36.638Z"
+    },
+    {
+      "odevId": "ODV-0EFEA9B75BF539A6",
+      "ogretmenId": "OGT-843DEDEDFD052C6C",
+      "baslik": "Paragrafta Anlam – Etkinlik",
+      "aciklama": "Ana fikir, konu ve yardımcı fikir belirleme çalışması.",
+      "tur": "etkinlik",
+      "ders": "Türkçe",
+      "sureDk": 20,
+      "sinifSeviyesi": "8",
+      "sorularJson": "[{\"id\":\"s-my49zp8r-1f-bxll\",\"tip\":\"coktan_secmeli\",\"metinHtml\":\"<p>Okumak, insanın kendini tanımasına ve dünyayı daha iyi anlamasına yardımcı olan en önemli alışkanlıklardan biridir. Düzenli okuyan bir insan, olaylara farklı açılardan bakmayı öğrenir; bu da onun düşünme biçimini geliştirir.</p><p>Bu metnin ana fikri aşağıdakilerden hangisidir?</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Metinde okumanın düşünme biçimini geliştirdiği vurgulanmaktadır; ana fikir <strong>okuma alışkanlığının düşünme biçimini geliştirdiğidir</strong>.</p>\",\"secenekler\":[{\"id\":\"o-my49zp8r-1b-l5mf\",\"metin\":\"Okuma alışkanlığı kişinin düşünme biçimini geliştirir.\"},{\"id\":\"o-my49zp8r-1c-p06q\",\"metin\":\"Her insan düzenli olarak kitap okumalıdır.\"},{\"id\":\"o-my49zp8r-1d-zys9\",\"metin\":\"Okumak zorlu ve uzun bir süreçtir.\"},{\"id\":\"o-my49zp8r-1e-bg7m\",\"metin\":\"Dünyayı anlamanın tek yolu okumaktır.\"}],\"dogru\":\"o-my49zp8r-1b-l5mf\"},{\"id\":\"s-my49zp8r-1g-gw1v\",\"tip\":\"dogru_yanlis\",\"metinHtml\":\"<p>Bir metinde birden fazla yardımcı fikir bulunabilir.</p>\",\"puan\":10,\"aciklamaHtml\":\"<p>Ana fikri destekleyen birden çok yardımcı fikir olabilir. İfade <strong>doğrudur</strong>.</p>\",\"dogru\":\"D\"},{\"id\":\"s-my49zp8r-1h-1zfa\",\"tip\":\"eslestirme\",\"metinHtml\":\"<p>Aşağıdaki kavramları tanımlarıyla eşleştiriniz.</p>\",\"puan\":10,\"ciftler\":[{\"id\":\"c-my49zp8r-1i-wc8s\",\"sol\":\"Ana fikir\",\"sag\":\"Metinde anlatılmak istenen temel mesaj\"},{\"id\":\"c-my49zp8r-1j-bf0q\",\"sol\":\"Konu\",\"sag\":\"Metinde üzerinde durulan olay, durum ya da varlık\"},{\"id\":\"c-my49zp8r-1k-iulk\",\"sol\":\"Yardımcı fikir\",\"sag\":\"Ana fikri destekleyen ve açıklayan düşünce\"}]}]",
+      "durum": "yayinda",
+      "olusturulmaTarihi": "2026-12-26T10:27:36.647Z",
+      "guncellenmeTarihi": "2026-12-26T10:27:36.656Z"
+    }
+  ],
+  "egaOdevAtamalari": [
+    {
+      "atamaId": "ATA-FFB5559819E2A5B0",
+      "odevId": "ODV-CAFA574F134F7BDC",
+      "ogrenciId": "USR-36DD93A58F078462",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.592Z",
+      "durum": "tamamlandi",
+      "gonderimTarihi": "2026-12-26T10:27:36.795Z",
+      "cevaplarJson": "{\"s-my49zp8r-4-pyuo\":\"o-my49zp8r-0-mvbm\",\"s-my49zp8r-5-582t\":\"D\",\"s-my49zp8r-6-a3ap\":[\"5\"],\"s-my49zp8r-8-za3x\":{\"c-my49zp8r-9-dw7h\":\"c-my49zp8r-9-dw7h\",\"c-my49zp8r-a-ehh9\":\"c-my49zp8r-a-ehh9\",\"c-my49zp8r-b-mncm\":\"c-my49zp8r-b-mncm\"},\"s-my49zp8r-c-ilvd\":\"5\"}",
+      "dogru": 4,
+      "yanlis": 1,
+      "bos": 0,
+      "puan": 80
+    },
+    {
+      "atamaId": "ATA-FDB5473595CDCCDA",
+      "odevId": "ODV-CAFA574F134F7BDC",
+      "ogrenciId": "USR-003B172E0CCE38FE",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.592Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-78079B62124F821D",
+      "odevId": "ODV-CAFA574F134F7BDC",
+      "ogrenciId": "USR-1B91D76E1DD00DFD",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.592Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-E3798013449E672B",
+      "odevId": "ODV-CAFA574F134F7BDC",
+      "ogrenciId": "USR-E16FF9C6264D3857",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.592Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-48F23386D41A070D",
+      "odevId": "ODV-DEAAFCFFE8D087E9",
+      "ogrenciId": "USR-36DD93A58F078462",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.618Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-F02EC3DEC8D4B99B",
+      "odevId": "ODV-DEAAFCFFE8D087E9",
+      "ogrenciId": "USR-003B172E0CCE38FE",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.618Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-2E31DD14A1FE31AB",
+      "odevId": "ODV-DEAAFCFFE8D087E9",
+      "ogrenciId": "USR-1B91D76E1DD00DFD",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.618Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-1E7131D740B0485A",
+      "odevId": "ODV-DEAAFCFFE8D087E9",
+      "ogrenciId": "USR-E16FF9C6264D3857",
+      "sinifId": "SNF-3F42A451632E2280",
+      "atamaTarihi": "2026-12-26T10:27:36.618Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-E989FA3F7431893F",
+      "odevId": "ODV-5F3DE8F555C43541",
+      "ogrenciId": "USR-B98C2B45C6491CDA",
+      "sinifId": "SNF-59A178E0A48E0839",
+      "atamaTarihi": "2026-12-26T10:27:36.638Z",
+      "durum": "tamamlandi",
+      "gonderimTarihi": "2026-12-26T10:27:36.820Z",
+      "cevaplarJson": "{\"s-my49zp8r-16-ofxo\":\"o-my49zp8r-13-4c63\",\"s-my49zp8r-17-xjr8\":\"D\",\"s-my49zp8r-18-65sn\":[\"göl\"],\"s-my49zp8r-1a-7r01\":\"gerçek\"}",
+      "dogru": 4,
+      "yanlis": 0,
+      "bos": 0,
+      "puan": 100
+    },
+    {
+      "atamaId": "ATA-4EA2EE0300C59177",
+      "odevId": "ODV-5F3DE8F555C43541",
+      "ogrenciId": "USR-8CE30149F811FCBC",
+      "sinifId": "SNF-59A178E0A48E0839",
+      "atamaTarihi": "2026-12-26T10:27:36.638Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-46DB726840B686DB",
+      "odevId": "ODV-0EFEA9B75BF539A6",
+      "ogrenciId": "USR-B98C2B45C6491CDA",
+      "sinifId": "SNF-59A178E0A48E0839",
+      "atamaTarihi": "2026-12-26T10:27:36.656Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    },
+    {
+      "atamaId": "ATA-B3304DB803DD9592",
+      "odevId": "ODV-0EFEA9B75BF539A6",
+      "ogrenciId": "USR-8CE30149F811FCBC",
+      "sinifId": "SNF-59A178E0A48E0839",
+      "atamaTarihi": "2026-12-26T10:27:36.656Z",
+      "durum": "atanmis",
+      "gonderimTarihi": null,
+      "cevaplarJson": null,
+      "dogru": null,
+      "yanlis": null,
+      "bos": null,
+      "puan": null
+    }
+  ]
+}

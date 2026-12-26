@@ -18,15 +18,37 @@ function oracleApiAdayAdresleri(): string[] {
   if (typeof window !== "undefined") {
     const { protocol, origin } = window.location;
     adaylar.push(`${origin}/api`);
+    // http://localhost:5180 yalnızca sayfa http üzerinden açıldıysa denenir;
+    // https sayfalarda (ör. GitHub Pages) tarayıcılar karma içeriği engeller.
+    // Statik barındırmada ağ API'si yoksa tarayıcı içi demo sunucusu devreye girer.
     if (protocol === "http:") {
       adaylar.push("http://localhost:5180/api");
       adaylar.push("http://127.0.0.1:5180/api");
     }
-  }
-  if (!adaylar.includes("http://localhost:5180/api")) {
+  } else if (!adaylar.includes("http://localhost:5180/api")) {
     adaylar.push("http://localhost:5180/api");
   }
   return Array.from(new Set(adaylar));
+}
+
+/**
+ * Ağ API'sine (Rider/Next) hiçbir aday üzerinden ulaşılamazsa — ör. GitHub Pages
+ * gibi statik bir barındırmada — isteği tarayıcı içi demo sunucusuna yönlendirir.
+ */
+async function tarayiciDemoPost(
+  yol: string,
+  govde: unknown
+): Promise<Response | null> {
+  try {
+    const { tarayiciApiIstek } = await import("./tarayiciSunucu");
+    return await tarayiciApiIstek(yol, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(govde),
+    });
+  } catch {
+    return null;
+  }
 }
 
 async function oracleApiPost(
@@ -44,14 +66,21 @@ async function oracleApiPost(
         signal: ctrl.signal,
       });
       clearTimeout(timer);
-      if (res.status !== 404 && res.status !== 405) {
+      const icerikTuru = (res.headers.get("content-type") || "").toLowerCase();
+      // 404/405 veya JSON olmayan yanıt (statik barındırmanın HTML 404 sayfası)
+      // gerçek API değildir; sıradaki adayı / tarayıcı demo sunucusunu dene.
+      if (
+        res.status !== 404 &&
+        res.status !== 405 &&
+        icerikTuru.includes("application/json")
+      ) {
         return res;
       }
     } catch {
       /* bir sonraki adayı dene */
     }
   }
-  return null;
+  return tarayiciDemoPost(yol, govde);
 }
 
 export interface OracleDurum {
@@ -329,16 +358,8 @@ export async function oracleDenemeKaydet(
   };
 
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2200);
-    const res = await fetch(`${ORACLE_API_BASE}/exams`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    if (res.ok) {
+    const res = await oracleApiPost("/exams", payload);
+    if (res && res.ok) {
       oracleSenkronKaydet(1, "rider-oracle-api");
       return true;
     }

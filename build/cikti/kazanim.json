@@ -115728,5 +115728,110 @@
   "dogru": "C",
   "yil": null,
   "gorselUrl": "/gorseller/kazanim/TEST_32_anlatim_bozukluklari_2_7522.webp"
+ },
+ {
+  "no": 3,
+  "metin": "Bir otomobil eğik düzlemler yardımıyla önce 1m yüksek- liğe, ordan da 3m yüksekliğe F1 ve F2 kuvvetiyle aşağı- daki gibi sabit hızla çıkartılıyor. F2 F1 3m 3m 1m 3m 1. bölge 2. bölge Otomobilin yukarıya çıkartılması ile ilgili, I. 1. bölgede uygulanan F1 kuvveti, 2. bölgedeki F2 kuvvetinden daha küçüktür. II. Otomobilin 2. bölgede aldığı yol daha fazladır. III. 2. bölgedeki eğik düzlemde kuvvet kazancı yoktur. yorumlarından hangileri yanlıştır?",
+  "secenekler": {
+   "A": "Yalnız II.",
+   "B": "I ve III.",
+   "C": "II ve III.",
+   "D": "I, II ve III."
+  },
+  "ders": "FEN",
+  "konu": "BASİT MAKİNELER – 2",
+  "kitap": "TEST_10_basit_makineler_2.pdf",
+  "dogru": "C",
+  "yil": null
+ },
+ {
+  "no": 5,
+  "metin": "Buna göre dinamometrenin göstereceği değer kaç Newton’dur? (Makara, homojen çubuğun ağırlığı ve sürtünmeler önemsizdir.)",
+  "secenekler": {
+   "A": "9",
+   "B": "12",
+   "C": "18",
+   "D": "36 Makara ağırlıkları ve sürtünmelerin önemsiz olduğu aşa- ğıdaki düzenekler dengededir. K L M K L M Kuvvet (N)"
+  },
+  "ders": "FEN",
+  "konu": "BASİT MAKİNELER – 2",
+  "kitap": "TEST_10_basit_makineler_2.pdf",
+  "dogru": "D",
+  "yil": null
+ },
+ {
+  "no": 6,
+  "metin": "Aşağıdaki kaldıraç çubuğu ağırlıksız ve eşit bölmelidir. Yük, uygulanan kuvvet ile dengelenemediği için çubu- ğun K ucu aşağı yönde iniyor. Kuvvet K L M N 8. 3 4 L Yük Destek Sistemin şekildeki gibi dengede kalabilmesi için, I. Destek N noktasına kaydırılabilir. II. Kuvvet L noktasından uygulanabilir. III. Yük N noktasına kaydırılabilir. işlemlerinden hangileri tek başına yapılmalıdır?",
+  "secenekler": {
+   "A": "I ve II.",
+   "B": "I ve III.",
+   "C": "II ve III.",
+   "D": "I, II ve III. Sürtünmelerin önemsenmediği sistemde K ve L cisimleri dengededir. 1 2 K 3m 1m Buna göre, I. Eğik düzlemin yüksekliği sabit tutulup boyu 3 m’den 5m’ye çıkartılırsa K cismi 1 yönünde hareket eder. II. Eğik düzlemin boyu sabit tutulup yüksekliği 1 m’den 2 m’ye çıkartılırsa L cismi 4 yönünde hareket eder. III. K cisminin ağırlığı arttırılırsa L cismi 3 yönünde ha- reket eder. ifadelerinden hangileri doğrudur?"
+  },
+  "ders": "FEN",
+  "konu": "BASİT MAKİNELER – 2",
+  "kitap": "TEST_10_basit_makineler_2.pdf",
+  "dogru": "D",
+  "yil": null
+ },
+ {
+  "no": 7,
+  "metin": "Çıkrıkta bir silindiri, ona bağlı olan bir kolla daha büyük daireler oluşturacak şekilde döndürdüğümüzde kuvvetten kazanç oluşur. Buna göre aşağıdakilerden hangisi çıkrık düzeneği- ne göre çalışır?",
+  "secenekler": {
+   "A": "9.",
+   "B": "Merkezleri etrafında dönebilen özdeş dişliler ve bunlara asılan özdeş cisimler aşağıdaki gibi yerleştirilmiştir. 1 I I II I III 2 K L M I. dişli ok yönünde döndürüldüğünde K, L, M cisim- lerinin hareket yönleri aşağıdakilerden hangisinde verilmiştir? K L M",
+   "C": "Makas Kapı kolu",
+   "D": "arabası Çekiç El"
+  },
+  "ders": "FEN",
+  "konu": "BASİT MAKİNELER – 2",
+  "kitap": "TEST_10_basit_makineler_2.pdf",
+  "dogru": "B",
+  "yil": null
+ },
+ {
+  "no": 6,
+  "metin": "15 cm 15 cm 24 cm A B O Şekildeki dik koninin A noktasında bulunan bir karınca, ko- ninin yüzeyinden hareket ederek B noktasına gidecektir. |TA| = 15 cm ve |AB| = 10 cm olduğuna göre, karınca- nın gideceği en kısa yol kaç santimetredir?",
+  "secenekler": {
+   "A": "20",
+   "B": "17",
+   "C": "15",
+   "D": "12 Şekilde açınımı verilen kare dik piramidin taban ayrıtla- rından biri 24 cm ve yan yüz yüksekliği 15 cm’dir. Buna göre bu piramidin yüksekliği kaç santimetre- dir?"
+  },
+  "ders": "MATEMATIK",
+  "konu": "GEOMETRİK CİSİMLER - 4",
+  "kitap": "TEST_38_geometrik_cisimler_4.pdf",
+  "dogru": "B",
+  "yil": null
+ },
+ {
+  "no": 9,
+  "metin": "8 cm r Şekilde açınımı verilen dik koninin taban yarıçapı kaç santimetredir?",
+  "secenekler": {
+   "A": "1",
+   "B": "1 3 2",
+   "C": "2",
+   "D": "O 12 cm B C r=5cm Şekilde bir dik koninin açınımı verilmiştir. |OC| = 12 cm ve taban yarıçapı 5 cm olduğuna göre, m(Bé OC) kaç derecedir?"
+  },
+  "ders": "MATEMATIK",
+  "konu": "GEOMETRİK CİSİMLER - 4",
+  "kitap": "TEST_38_geometrik_cisimler_4.pdf",
+  "dogru": "B",
+  "yil": null
+ },
+ {
+  "no": 8,
+  "metin": "Enerji, günlük yaşantımızda çok büyük bir yer tutar ve en önemli ihtiyaçlarımızdandır. Kullandığımız elektrik- ten, sürdüğümüz arabaya, seyrettiğimiz televizyondan, yediğimiz yemeğe kadar her şeyde enerji kullanımını görürüz. Bu önemli ihtiyacın bilinçsiz kullanılması hem kendimiz hem de gelecek nesiller için birçok olum- suzluğu beraberinde getirir. Enerjinin gereği kadar ve bilinçli olarak kullanılmasını sağlamak için her yıl 11-18 Ocak tarihleri arasında “Enerji Tasarrufu Haftası” kut- lanır. Bu parçada aşağıdaki sorulardan hangisinin cevabı yoktur? 10. Küçükken sorulan “Büyüdüğün zaman ne olacaksın?” sorusunu hiç sevmezdim. Sırf bu soruya verilecek bir cevabım olsun diye kendime hayalî bir hedef koymuş- tum: Doktor olmak. Sorana doktor olmak istediğimi söylüyordum. İlk zamanlar sorulara cevap olsun diye koyduğum bu hedef, ilerleyen zamanlarda ulaşmak istediğim gerçek bir hedefe dönüşmüştü. Bu hedefe nasıl ulaşılırdı? Galiba çok çalışmam gerekiyordu. İlkokulu birinci olarak bitirmiş, ortaokula başlamıştım. Bilgisayarla tanışmam da ortaokul yıllarında olmuştu. Benim için çok değişik bir aletti. Artık hedefim değiş- mişti, bilgisayar mühendisi olacaktım. Bu parçada kendisini anlatan yazarla ilgili aşağıda- kilerden hangisi söylenebilir?",
+  "secenekler": {
+   "A": "Hedef olmadan başarının da olmayacağına inandığı",
+   "B": "Belli bir hedef doğrultusunda sürekli çalıştığı",
+   "C": "Elektronik aletlere karşı ilgisinin olduğu",
+   "D": "Hedeflediği mesleğin zamanla değiştiği 11. Havası bir başkadır İstanbul’un. Kokusunu bir başka çekmişimdir hayatım boyunca içime. Güzelliğini göz- lerimle göremesem de ruhumla hissedebiliyorum. Her şeyiyle farklıdır İstanbul. “Yalnızlık” bile bir başka yaşa- nır İstanbul’da. Bir tek siz ve İstanbul görürsünüz baş ucunuzda bekleyen yalnızlığı. İstanbul, gözleri gören biri için çizilmiş en güzel resim olabilir belki ama bana göre yazılmış en güzel şiirdir. Umuda, aşka, özleme dair… Kimi zaman da en güzel şarkının nakaratıdır. Bu parçadan yazarla ilgili aşağıdakilerden hangisi çıkarılamaz?"
+  },
+  "ders": "TURKCE",
+  "konu": "",
+  "kitap": "TEST_13_parcada_anlam_4.pdf",
+  "dogru": "A",
+  "yil": null
  }
 ]

@@ -115,7 +115,7 @@ export default function GirisSayfasi() {
       return;
     }
     setKayitAdim("dogrulama");
-    setDogrulamaKodu("");
+    setDogrulamaKodu(yanit.dogrulamaKodu || "");
     setGonderilenKodBilgi(yanit.dogrulamaKodu || null);
     setMesaj({ tur: "ok", yazi: yanit.mesaj });
   };
@@ -297,15 +297,18 @@ export default function GirisSayfasi() {
             <form onSubmit={handleGiris} className="stack" style={{ gap: 16 }}>
               <div>
                 <label className="small muted" htmlFor="giris-eposta">
-                  E-posta Adresi
+                  Kullanıcı Adı veya E-posta
                 </label>
                 <input
                   id="giris-eposta"
-                  type="email"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
                   value={girisEposta}
                   onChange={(e) => setGirisEposta(e.target.value)}
-                  placeholder="ornek@ogrenci.com"
+                  placeholder="kullanici.adi veya eposta@okul.com"
                   style={{ width: "100%", marginTop: 6 }}
                 />
               </div>

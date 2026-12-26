@@ -10,6 +10,50 @@ export const ORACLE_API_BASE =
 const ORACLE_ORDS_URL = process.env.NEXT_PUBLIC_ORACLE_ORDS_URL || "";
 const ORACLE_SYNC_LOG_KEY = "ega.lgs.oracle.sync.v1";
 
+function oracleApiAdayAdresleri(): string[] {
+  const adaylar: string[] = [];
+  if (process.env.NEXT_PUBLIC_ORACLE_API_URL) {
+    adaylar.push(process.env.NEXT_PUBLIC_ORACLE_API_URL);
+  }
+  if (typeof window !== "undefined") {
+    const { protocol, origin } = window.location;
+    adaylar.push(`${origin}/api`);
+    if (protocol === "http:") {
+      adaylar.push("http://localhost:5180/api");
+      adaylar.push("http://127.0.0.1:5180/api");
+    }
+  }
+  if (!adaylar.includes("http://localhost:5180/api")) {
+    adaylar.push("http://localhost:5180/api");
+  }
+  return Array.from(new Set(adaylar));
+}
+
+async function oracleApiPost(
+  yol: string,
+  govde: unknown
+): Promise<Response | null> {
+  for (const taban of oracleApiAdayAdresleri()) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2200);
+      const res = await fetch(`${taban}${yol}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(govde),
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (res.status !== 404 && res.status !== 405) {
+        return res;
+      }
+    } catch {
+      /* bir sonraki adayı dene */
+    }
+  }
+  return null;
+}
+
 export interface OracleDurum {
   aktif: boolean;
   mod: "rider-oracle-api" | "ords-cloud" | "yerel-oracle-sema";
@@ -66,11 +110,14 @@ export function oracleSenkronKaydet(
 }
 
 /**
- * Rider C# Oracle SQL API üzerinden e-posta doğrulama kodu (OTP) gönderir.
+ * Rider C# Oracle SQL API üzerinden e-posta doğrulama kodu (OTP) gönderir ve öğrenci kaydını hazırlar.
  */
 export async function oracleApiDogrulamaKoduGonder(
   eposta: string,
-  ad: string
+  ad: string,
+  soyad?: string,
+  parola?: string,
+  foto?: string
 ): Promise<{
   ulasildi: boolean;
   ok: boolean;
@@ -79,15 +126,14 @@ export async function oracleApiDogrulamaKoduGonder(
   smtpGonderildi?: boolean;
 }> {
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    const res = await fetch(`${ORACLE_API_BASE}/auth/send-code`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eposta, ad }),
-      signal: ctrl.signal,
+    const res = await oracleApiPost("/auth/send-code", {
+      eposta,
+      ad,
+      soyad,
+      parola,
+      foto,
     });
-    clearTimeout(timer);
+    if (!res) return { ulasildi: false, ok: false };
     const data = await res.json();
     if (!res.ok) {
       return {
@@ -96,6 +142,7 @@ export async function oracleApiDogrulamaKoduGonder(
         mesaj: data?.mesaj || "Doğrulama kodu gönderilemedi.",
       };
     }
+    oracleSenkronKaydet(1, "rider-oracle-api");
     return {
       ulasildi: true,
       ok: true,
@@ -136,15 +183,8 @@ export async function oracleApiKayitOl(bilgi: {
   };
 }> {
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    const res = await fetch(`${ORACLE_API_BASE}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(bilgi),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
+    const res = await oracleApiPost("/auth/register", bilgi);
+    if (!res) return { ulasildi: false, ok: false };
     const data = await res.json();
     if (!res.ok) {
       return {
@@ -188,15 +228,8 @@ export async function oracleApiGirisYap(
   veri?: Partial<Veri>;
 }> {
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    const res = await fetch(`${ORACLE_API_BASE}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eposta, parola }),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
+    const res = await oracleApiPost("/auth/login", { eposta, parola });
+    if (!res) return { ulasildi: false, ok: false };
     const data = await res.json();
     if (!res.ok) {
       return {
@@ -242,16 +275,8 @@ export async function oracleProfilSenkronizeEt(
   };
 
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2200);
-    const res = await fetch(`${ORACLE_API_BASE}/progress/sync`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    if (res.ok) {
+    const res = await oracleApiPost("/progress/sync", payload);
+    if (res && res.ok) {
       oracleSenkronKaydet(1, "rider-oracle-api");
       return true;
     }

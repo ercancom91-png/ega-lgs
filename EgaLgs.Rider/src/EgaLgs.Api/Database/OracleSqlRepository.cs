@@ -13,12 +13,16 @@ namespace EgaLgs.Api.Database;
 /// </summary>
 public sealed class OracleSqlRepository
 {
+    private readonly IConfiguration _config;
     private readonly string _storagePath;
     private readonly string _sqlLogPath;
+    private readonly string _sqlitePath;
     private readonly string _connectionString;
     private readonly bool _useExternalOracle;
     private readonly object _syncRoot = new();
     private OracleRelationalStore _db = new();
+
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -28,6 +32,7 @@ public sealed class OracleSqlRepository
 
     public OracleSqlRepository(IConfiguration config, IWebHostEnvironment env)
     {
+        _config = config;
         var section = config.GetSection("OracleDatabase");
         _useExternalOracle = section.GetValue<bool>("UseExternalOracleServer");
         _connectionString = section.GetValue<string>("ConnectionString") ?? "";
@@ -37,6 +42,7 @@ public sealed class OracleSqlRepository
 
         _storagePath = Path.Combine(env.ContentRootPath, relDbPath);
         _sqlLogPath = Path.Combine(env.ContentRootPath, relLogPath);
+        _sqlitePath = Path.Combine(env.ContentRootPath, "Database/egalgs_yerel_veritabani.sqlite");
 
         Directory.CreateDirectory(Path.GetDirectoryName(_storagePath)!);
         Directory.CreateDirectory(Path.GetDirectoryName(_sqlLogPath)!);
@@ -52,13 +58,14 @@ public sealed class OracleSqlRepository
             {
                 try
                 {
-                    var json = File.ReadAllText(_storagePath, Encoding.UTF8);
+                    var json = File.ReadAllText(_storagePath, Utf8NoBom);
                     _db = JsonSerializer.Deserialize<OracleRelationalStore>(json, JsonOpts) ?? new OracleRelationalStore();
                 }
                 catch
                 {
                     _db = new OracleRelationalStore();
                 }
+                SqliteSenkronizeEt();
             }
             else
             {
@@ -72,13 +79,172 @@ public sealed class OracleSqlRepository
     private void Kaydet()
     {
         var json = JsonSerializer.Serialize(_db, JsonOpts);
-        File.WriteAllText(_storagePath, json, Encoding.UTF8);
+        File.WriteAllText(_storagePath, json, Utf8NoBom);
+        SqliteSenkronizeEt();
+    }
+
+    private static string SqlEsc(string? val) =>
+        val == null ? "NULL" : $"'{val.Replace("'", "''")}'";
+
+    private void SqliteSenkronizeEt()
+    {
+        try
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("BEGIN TRANSACTION;");
+            sb.AppendLine(@"
+CREATE TABLE IF NOT EXISTS EGA_KULLANICILAR (
+    KULLANICI_ID TEXT PRIMARY KEY,
+    AD TEXT NOT NULL,
+    SOYAD TEXT NOT NULL,
+    EPOSTA TEXT NOT NULL UNIQUE,
+    PAROLA_HASH TEXT NOT NULL,
+    PAROLA_TUZ TEXT NOT NULL,
+    FOTO_CLOB TEXT,
+    HEDEF_PUAN INTEGER NOT NULL DEFAULT 450,
+    HEDEF_GUNLUK_SORU INTEGER NOT NULL DEFAULT 40,
+    AKTIF_GUN TEXT,
+    SERI_UZUNLUK INTEGER NOT NULL DEFAULT 0,
+    EN_UZUN_SERI INTEGER NOT NULL DEFAULT 0,
+    KAYIT_TARIHI TEXT NOT NULL,
+    SON_GIRIS_TARIHI TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EGA_OTURUMLAR (
+    OTURUM_TOKEN TEXT PRIMARY KEY,
+    KULLANICI_ID TEXT NOT NULL,
+    OLUSTURULMA_TARIHI TEXT NOT NULL,
+    GECERLILIK_TARIHI TEXT NOT NULL,
+    AKTIF_MI INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS EGA_SORU_HAVUZU (
+    SORU_ID TEXT PRIMARY KEY,
+    DERS_KODU TEXT NOT NULL,
+    KONU_ADI TEXT NOT NULL,
+    ZORLUK_DERECESI INTEGER NOT NULL DEFAULT 2,
+    SORU_METNI TEXT NOT NULL,
+    SECENEK_A TEXT NOT NULL,
+    SECENEK_B TEXT NOT NULL,
+    SECENEK_C TEXT NOT NULL,
+    SECENEK_D TEXT NOT NULL,
+    DOGRU_SECENEK TEXT NOT NULL,
+    GORSEL_URL TEXT,
+    SECENEK_GORSEL_URL TEXT,
+    KAYNAK_TURU TEXT NOT NULL,
+    SINAV_YILI INTEGER
+);
+CREATE TABLE IF NOT EXISTS EGA_COZULEN_SORULAR (
+    KULLANICI_ID TEXT NOT NULL,
+    SORU_ID TEXT NOT NULL,
+    DOGRU_ADET INTEGER NOT NULL DEFAULT 0,
+    YANLIS_ADET INTEGER NOT NULL DEFAULT 0,
+    BOS_ADET INTEGER NOT NULL DEFAULT 0,
+    SON_COZUM_UNIX INTEGER NOT NULL,
+    PRIMARY KEY (KULLANICI_ID, SORU_ID)
+);
+CREATE TABLE IF NOT EXISTS EGA_GUNLUK_AKTIVITE (
+    KULLANICI_ID TEXT NOT NULL,
+    TARIH_STR TEXT NOT NULL,
+    COZULEN_SORU INTEGER NOT NULL DEFAULT 0,
+    DOGRU_SAYISI INTEGER NOT NULL DEFAULT 0,
+    YANLIS_SAYISI INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (KULLANICI_ID, TARIH_STR)
+);
+CREATE TABLE IF NOT EXISTS EGA_DENEME_SONUCLARI (
+    DENEME_SONUC_ID TEXT PRIMARY KEY,
+    KULLANICI_ID TEXT NOT NULL,
+    DENEME_AD TEXT NOT NULL,
+    DENEME_TUR TEXT NOT NULL,
+    TOPLAM_SORU INTEGER NOT NULL,
+    DOGRU_SAYISI INTEGER NOT NULL,
+    YANLIS_SAYISI INTEGER NOT NULL,
+    BOS_SAYISI INTEGER NOT NULL,
+    NET_SAYISI REAL NOT NULL,
+    LGS_PUANI REAL NOT NULL,
+    SURE_SANIYE INTEGER NOT NULL,
+    DERSLER_JSON TEXT,
+    BASLANGIC_PARAM TEXT,
+    COZULME_TARIHI TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EGA_KULLANICI_ROZETLERI (
+    KULLANICI_ID TEXT NOT NULL,
+    ROZET_KODU TEXT NOT NULL,
+    KAZANILMA_TARIHI TEXT NOT NULL,
+    PRIMARY KEY (KULLANICI_ID, ROZET_KODU)
+);
+CREATE TABLE IF NOT EXISTS EGA_DOGRULAMA_KODLARI (
+    EPOSTA TEXT PRIMARY KEY,
+    KOD TEXT NOT NULL,
+    GECERLILIK_TARIHI TEXT NOT NULL
+);
+DELETE FROM EGA_KULLANICILAR;
+DELETE FROM EGA_OTURUMLAR;
+DELETE FROM EGA_COZULEN_SORULAR;
+DELETE FROM EGA_GUNLUK_AKTIVITE;
+DELETE FROM EGA_DENEME_SONUCLARI;
+DELETE FROM EGA_KULLANICI_ROZETLERI;
+DELETE FROM EGA_DOGRULAMA_KODLARI;
+");
+
+            foreach (var k in _db.EgaKullanicilar)
+            {
+                sb.AppendLine($"INSERT INTO EGA_KULLANICILAR VALUES ({SqlEsc(k.KullaniciId)}, {SqlEsc(k.Ad)}, {SqlEsc(k.Soyad)}, {SqlEsc(k.Eposta)}, {SqlEsc(k.ParolaHash)}, {SqlEsc(k.ParolaTuz)}, {SqlEsc(k.FotoClob)}, {k.HedefPuan}, {k.HedefGunlukSoru}, {SqlEsc(k.AktifGun)}, {k.SeriUzunluk}, {k.EnUzunSeri}, {SqlEsc(k.KayitTarihi.ToString("O"))}, {SqlEsc(k.SonGirisTarihi.ToString("O"))});");
+            }
+            foreach (var o in _db.EgaOturumlar)
+            {
+                sb.AppendLine($"INSERT INTO EGA_OTURUMLAR VALUES ({SqlEsc(o.OturumToken)}, {SqlEsc(o.KullaniciId)}, {SqlEsc(o.OlusturulmaTarihi.ToString("O"))}, {SqlEsc(o.GecerlilikTarihi.ToString("O"))}, {o.AktifMi});");
+            }
+            foreach (var c in _db.EgaCozulenSorular)
+            {
+                sb.AppendLine($"INSERT INTO EGA_COZULEN_SORULAR VALUES ({SqlEsc(c.KullaniciId)}, {SqlEsc(c.SoruId)}, {c.DogruAdet}, {c.YanlisAdet}, {c.BosAdet}, {c.SonCozumUnix});");
+            }
+            foreach (var g in _db.EgaGunlukAktivite)
+            {
+                sb.AppendLine($"INSERT INTO EGA_GUNLUK_AKTIVITE VALUES ({SqlEsc(g.KullaniciId)}, {SqlEsc(g.TarihStr)}, {g.CozulenSoru}, {g.DogruSayisi}, {g.YanlisSayisi});");
+            }
+            foreach (var d in _db.EgaDenemeSonuclari)
+            {
+                var dersJsonStr = d.DerslerJson != null ? JsonSerializer.Serialize(d.DerslerJson) : null;
+                sb.AppendLine($"INSERT INTO EGA_DENEME_SONUCLARI VALUES ({SqlEsc(d.DenemeSonucId)}, {SqlEsc(d.KullaniciId)}, {SqlEsc(d.DenemeAd)}, {SqlEsc(d.DenemeTur)}, {d.ToplamSoru}, {d.DogruSayisi}, {d.YanlisSayisi}, {d.BosSayisi}, {d.NetSayisi.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {d.LgsPuani.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {d.SureSaniye}, {SqlEsc(dersJsonStr)}, {SqlEsc(d.BaslangicParam)}, {SqlEsc(d.CozulmeTarihi)});");
+            }
+            foreach (var r in _db.EgaKullaniciRozetleri)
+            {
+                sb.AppendLine($"INSERT INTO EGA_KULLANICI_ROZETLERI VALUES ({SqlEsc(r.KullaniciId)}, {SqlEsc(r.RozetKodu)}, {SqlEsc(r.KazanilmaTarihi.ToString("O"))});");
+            }
+            foreach (var otp in _db.EgaDogrulamaKodlari)
+            {
+                sb.AppendLine($"INSERT INTO EGA_DOGRULAMA_KODLARI VALUES ({SqlEsc(otp.Eposta)}, {SqlEsc(otp.Kod)}, {SqlEsc(otp.GecerlilikTarihi.ToString("O"))});");
+            }
+
+            sb.AppendLine("COMMIT;");
+
+            if (File.Exists("/usr/bin/sqlite3"))
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo("/usr/bin/sqlite3", $"\"{_sqlitePath}\"")
+                {
+                    RedirectStandardInput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                using var proc = System.Diagnostics.Process.Start(psi);
+                if (proc != null)
+                {
+                    proc.StandardInput.Write(sb.ToString());
+                    proc.StandardInput.Close();
+                    proc.WaitForExit(2000);
+                }
+            }
+        }
+        catch
+        {
+            // ignore sqlite sync failure
+        }
     }
 
     private void LogOracleSql(string sql, object? parameters = null)
     {
         var paramStr = parameters != null ? $" | PARAMS: {JsonSerializer.Serialize(parameters)}" : "";
         var satir = $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff}] {sql}{paramStr}{Environment.NewLine}";
+        Console.WriteLine($"[ORACLE SQL] {satir.TrimEnd()}");
         try
         {
             File.AppendAllText(_sqlLogPath, satir, Encoding.UTF8);
@@ -102,19 +268,141 @@ public sealed class OracleSqlRepository
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
+    private bool SmtpEpostaGonder(string aliciEposta, string aliciAd, string kod)
+    {
+        try
+        {
+            var smtpSec = _config.GetSection("SmtpSettings");
+            var host = smtpSec.GetValue<string>("Host") ?? "smtp.gmail.com";
+            var port = smtpSec.GetValue<int?>("Port") ?? 587;
+            var ssl = smtpSec.GetValue<bool?>("EnableSsl") ?? true;
+            var gonderen = (smtpSec.GetValue<string>("GonderenEposta") ?? "").Trim();
+            var sifre = (smtpSec.GetValue<string>("UygulamaSifresi") ?? "").Trim();
+            var gonderenAd = smtpSec.GetValue<string>("GonderenAd") ?? "EGA · LGS Hazırlık";
+
+            if (!string.IsNullOrWhiteSpace(gonderen) && !string.IsNullOrWhiteSpace(sifre))
+            {
+                using var client = new System.Net.Mail.SmtpClient(host, port)
+                {
+                    EnableSsl = ssl,
+                    Credentials = new System.Net.NetworkCredential(gonderen, sifre),
+                    Timeout = 6000
+                };
+                using var mail = new System.Net.Mail.MailMessage
+                {
+                    From = new System.Net.Mail.MailAddress(gonderen, gonderenAd, Encoding.UTF8),
+                    Subject = $"EGA LGS Hazırlık — Doğrulama Kodunuz: {kod}",
+                    IsBodyHtml = true,
+                    BodyEncoding = Encoding.UTF8,
+                    SubjectEncoding = Encoding.UTF8,
+                    Body = $"""
+                    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0e0e12;color:#f3f3f4;border:2px solid #ffd400;">
+                      <h2 style="color:#ffd400;margin-top:0;">EGA · LGS Hazırlık Platformu</h2>
+                      <p>Merhaba <strong>{System.Net.WebUtility.HtmlEncode(aliciAd)}</strong>,</p>
+                      <p>Üyeliğinizi tamamlamak için 6 haneli e-posta doğrulama kodunuz:</p>
+                      <div style="font-size:32px;font-weight:800;letter-spacing:8px;padding:16px;background:#18181f;color:#ffd400;text-align:center;border:1px solid #ffd400;">
+                        {kod}
+                      </div>
+                      <p style="font-size:12px;color:#9a9aa6;margin-top:16px;">Bu kod 10 dakika boyunca geçerlidir.</p>
+                    </div>
+                    """
+                };
+                mail.To.Add(aliciEposta);
+                client.Send(mail);
+                Console.WriteLine($"[SMTP MAIL] {aliciEposta} adresine doğrulama kodu ({kod}) e-posta ile gönderildi.");
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[SMTP UYARI] E-posta gönderilemedi: {ex.Message}");
+        }
+
+        // 2. macOS Postfix (/usr/sbin/sendmail -t) üzerinden doğrudan e-posta gönderimi dene
+        try
+        {
+            if (File.Exists("/usr/sbin/sendmail"))
+            {
+                var psiMail = new System.Diagnostics.ProcessStartInfo("/usr/sbin/sendmail", "-t")
+                {
+                    RedirectStandardInput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                using var procMail = System.Diagnostics.Process.Start(psiMail);
+                if (procMail != null)
+                {
+                    var rawMail = $"""
+                    From: "EGA LGS Hazirlik" <no-reply@ega-lgs.local>
+                    To: {aliciEposta}
+                    Subject: EGA LGS Hazirlik - Dogrulama Kodunuz: {kod}
+                    MIME-Version: 1.0
+                    Content-Type: text/plain; charset=UTF-8
+
+                    Merhaba {aliciAd},
+
+                    EGA LGS Hazırlık Platformu üyeliğinizi tamamlamak için 6 haneli doğrulama kodunuz:
+
+                    {kod}
+
+                    Bu kod 10 dakika boyunca geçerlidir.
+                    """;
+                    procMail.StandardInput.Write(rawMail);
+                    procMail.StandardInput.Close();
+                }
+            }
+        }
+        catch
+        {
+            // ignore sendmail error
+        }
+
+        // 3. Yerel macOS bildirim + pencere desteği (Rider üzerinde çalışırken ekranın sağ üstünde bildirim ve uyarı penceresi gösterir)
+        try
+        {
+            if (File.Exists("/usr/bin/osascript"))
+            {
+                var temizEposta = aliciEposta.Replace("\"", "").Replace("'", "");
+                var script = $"display notification \"Doğrulama Kodunuz: {kod}\" with title \"EGA · LGS Hazırlık\" subtitle \"{temizEposta}\" sound name \"Glass\"";
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/usr/bin/osascript", $"-e '{script}'")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                });
+            }
+        }
+        catch
+        {
+            // ignore notification error
+        }
+
+        return false;
+    }
+
     /// <summary>
-    /// EGA_DOGRULAMA_KODLARI — E-posta doğrulama kodu (OTP) üretir ve kaydeder.
+    /// EGA_DOGRULAMA_KODLARI & EGA_KULLANICILAR — E-posta doğrulama kodu (OTP) üretir ve öğrenciyi veritabanına kaydeder.
     /// </summary>
-    public (bool Ok, string Mesaj, string? Kod) DogrulamaKoduGonder(OtpGonderIstekDto istek)
+    public (bool Ok, string Mesaj, string? Kod, bool SmtpGonderildi) DogrulamaKoduGonder(OtpGonderIstekDto istek)
     {
         var eposta = (istek.Eposta ?? "").Trim().ToLowerInvariant();
+        var ad = string.IsNullOrWhiteSpace(istek.Ad) ? "Öğrenci" : istek.Ad.Trim();
+        var soyad = (istek.Soyad ?? "").Trim();
+        var parola = (istek.Parola ?? "").Trim();
+
         if (string.IsNullOrWhiteSpace(eposta) || !eposta.Contains('@'))
-            return (false, "Lütfen geçerli bir e-posta adresi girin.", null);
+            return (false, "Lütfen geçerli bir e-posta adresi girin.", null, false);
 
         lock (_syncRoot)
         {
-            if (_db.EgaKullanicilar.Any(k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)))
-                return (false, "Bu e-posta adresiyle kayıtlı bir öğrenci zaten mevcut. Lütfen giriş yapın.", null);
+            var mevcutKullanici = _db.EgaKullanicilar.FirstOrDefault(
+                k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
+            );
+            var bekleyenKodVarMi = _db.EgaDogrulamaKodlari.Any(
+                x => x.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
+            );
+
+            if (mevcutKullanici != null && !bekleyenKodVarMi)
+                return (false, "Bu e-posta adresiyle kayıtlı bir öğrenci zaten mevcut. Lütfen giriş yapın.", null, false);
 
             var kod = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
             _db.EgaDogrulamaKodlari.RemoveAll(x => x.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase));
@@ -130,13 +418,44 @@ public sealed class OracleSqlRepository
                 new { p_eposta = eposta, p_kod = kod }
             );
 
+            // Öğrenci bilgilerini hemen EGA_KULLANICILAR tablosuna da kaydet (Rider Database panelinde anında görünsün)
+            if (mevcutKullanici == null && parola.Length >= 6)
+            {
+                var kullaniciId = "USR-" + Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+                var tuz = RastgeleTuzUret();
+                var hash = ParolaHashle(tuz, parola);
+                var yeniKullanici = new EgaKullaniciRow
+                {
+                    KullaniciId = kullaniciId,
+                    Ad = ad,
+                    Soyad = soyad,
+                    Eposta = eposta,
+                    ParolaHash = hash,
+                    ParolaTuz = tuz,
+                    FotoClob = istek.Foto,
+                    HedefPuan = 450,
+                    HedefGunlukSoru = 40,
+                    KayitTarihi = DateTimeOffset.UtcNow,
+                    SonGirisTarihi = DateTimeOffset.UtcNow
+                };
+                _db.EgaKullanicilar.Add(yeniKullanici);
+                LogOracleSql(
+                    "CALL PKG_EGA_LGS.SP_KULLANICI_KAYIT(:p_kullanici_id, :p_ad, :p_soyad, :p_eposta, :p_parola_hash, :p_parola_tuz, :p_foto_clob, 450, 40);",
+                    new { p_kullanici_id = kullaniciId, p_ad = ad, p_soyad = soyad, p_eposta = eposta }
+                );
+            }
+
             Kaydet();
-            return (true, $"{eposta} adresine 6 haneli doğrulama kodu gönderildi.", kod);
+            var smtpOk = SmtpEpostaGonder(eposta, ad, kod);
+            var mesaj = smtpOk
+                ? $"{eposta} adresine 6 haneli doğrulama kodu e-posta olarak gönderildi."
+                : $"{eposta} için doğrulama kodu ({kod}) Oracle SQL veritabanına kaydedildi ve kutuya otomatik dolduruldu.";
+            return (true, mesaj, kod, smtpOk);
         }
     }
 
     /// <summary>
-    /// PKG_EGA_LGS.SP_KULLANICI_KAYIT — Yeni öğrenciyi EGA_KULLANICILAR tablosuna ekler ve oturum açar.
+    /// PKG_EGA_LGS.SP_KULLANICI_KAYIT — Yeni öğrenciyi EGA_KULLANICILAR tablosuna ekler/onaylar ve oturum açar.
     /// </summary>
     public (bool Ok, string Mesaj, object? Kullanici) KullaniciKayitOl(KayitIstekDto istek)
     {
@@ -157,6 +476,7 @@ public sealed class OracleSqlRepository
             var otpKayit = _db.EgaDogrulamaKodlari.FirstOrDefault(
                 x => x.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
             );
+            var otpDogrulandi = false;
             if (otpKayit != null)
             {
                 if (DateTimeOffset.UtcNow > otpKayit.GecerlilikTarihi)
@@ -164,58 +484,81 @@ public sealed class OracleSqlRepository
                 if (!string.Equals(otpKayit.Kod, girilenKod, StringComparison.Ordinal))
                     return (false, "Girdiğiniz 6 haneli e-posta doğrulama kodu hatalı.", null);
                 _db.EgaDogrulamaKodlari.Remove(otpKayit);
+                otpDogrulandi = true;
             }
+
             LogOracleSql(
                 "SELECT COUNT(1) FROM EGA_KULLANICILAR WHERE LOWER(EPOSTA) = :p_eposta;",
                 new { p_eposta = eposta }
             );
 
-            if (_db.EgaKullanicilar.Any(k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)))
+            var mevcutKullanici = _db.EgaKullanicilar.FirstOrDefault(
+                k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
+            );
+
+            if (mevcutKullanici != null && !otpDogrulandi)
             {
                 return (false, "Bu e-posta adresiyle kayıtlı bir öğrenci zaten mevcut. Lütfen giriş yapın.", null);
             }
 
-            var kullaniciId = "USR-" + Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
-            var tuz = RastgeleTuzUret();
-            var hash = ParolaHashle(tuz, parola);
             var hedefPuan = Math.Clamp(istek.HedefPuan ?? 450, 100, 500);
             var hedefGunluk = Math.Clamp(istek.HedefGunlukSoru ?? 40, 1, 500);
+            EgaKullaniciRow yeniKullanici;
 
-            var yeniKullanici = new EgaKullaniciRow
+            if (mevcutKullanici != null)
             {
-                KullaniciId = kullaniciId,
-                Ad = ad,
-                Soyad = soyad,
-                Eposta = eposta,
-                ParolaHash = hash,
-                ParolaTuz = tuz,
-                FotoClob = istek.Foto,
-                HedefPuan = hedefPuan,
-                HedefGunlukSoru = hedefGunluk,
-                KayitTarihi = DateTimeOffset.UtcNow,
-                SonGirisTarihi = DateTimeOffset.UtcNow
-            };
+                var tuz = RastgeleTuzUret();
+                mevcutKullanici.Ad = ad;
+                mevcutKullanici.Soyad = soyad;
+                mevcutKullanici.ParolaTuz = tuz;
+                mevcutKullanici.ParolaHash = ParolaHashle(tuz, parola);
+                if (!string.IsNullOrWhiteSpace(istek.Foto))
+                    mevcutKullanici.FotoClob = istek.Foto;
+                mevcutKullanici.SonGirisTarihi = DateTimeOffset.UtcNow;
+                yeniKullanici = mevcutKullanici;
+            }
+            else
+            {
+                var kullaniciId = "USR-" + Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+                var tuz = RastgeleTuzUret();
+                var hash = ParolaHashle(tuz, parola);
 
-            LogOracleSql(
-                "CALL PKG_EGA_LGS.SP_KULLANICI_KAYIT(:p_kullanici_id, :p_ad, :p_soyad, :p_eposta, :p_parola_hash, :p_parola_tuz, :p_foto_clob, :p_hedef_puan, :p_hedef_gunluk);",
-                new
+                yeniKullanici = new EgaKullaniciRow
                 {
-                    p_kullanici_id = kullaniciId,
-                    p_ad = ad,
-                    p_soyad = soyad,
-                    p_eposta = eposta,
-                    p_hedef_puan = hedefPuan,
-                    p_hedef_gunluk = hedefGunluk
-                }
-            );
+                    KullaniciId = kullaniciId,
+                    Ad = ad,
+                    Soyad = soyad,
+                    Eposta = eposta,
+                    ParolaHash = hash,
+                    ParolaTuz = tuz,
+                    FotoClob = istek.Foto,
+                    HedefPuan = hedefPuan,
+                    HedefGunlukSoru = hedefGunluk,
+                    KayitTarihi = DateTimeOffset.UtcNow,
+                    SonGirisTarihi = DateTimeOffset.UtcNow
+                };
 
-            _db.EgaKullanicilar.Add(yeniKullanici);
+                LogOracleSql(
+                    "CALL PKG_EGA_LGS.SP_KULLANICI_KAYIT(:p_kullanici_id, :p_ad, :p_soyad, :p_eposta, :p_parola_hash, :p_parola_tuz, :p_foto_clob, :p_hedef_puan, :p_hedef_gunluk);",
+                    new
+                    {
+                        p_kullanici_id = kullaniciId,
+                        p_ad = ad,
+                        p_soyad = soyad,
+                        p_eposta = eposta,
+                        p_hedef_puan = hedefPuan,
+                        p_hedef_gunluk = hedefGunluk
+                    }
+                );
+
+                _db.EgaKullanicilar.Add(yeniKullanici);
+            }
 
             var token = "ORA-TKN-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
             _db.EgaOturumlar.Add(new EgaOturumRow
             {
                 OturumToken = token,
-                KullaniciId = kullaniciId,
+                KullaniciId = yeniKullanici.KullaniciId,
                 OlusturulmaTarihi = DateTimeOffset.UtcNow,
                 GecerlilikTarihi = DateTimeOffset.UtcNow.AddDays(30),
                 AktifMi = true
@@ -223,7 +566,7 @@ public sealed class OracleSqlRepository
 
             LogOracleSql(
                 "INSERT INTO EGA_OTURUMLAR (OTURUM_TOKEN, KULLANICI_ID, OLUSTURULMA_TARIHI, GECERLILIK_TARIHI, AKTIF_MI) VALUES (:p_token, :p_kid, SYSTIMESTAMP, SYSTIMESTAMP + 30, 1);",
-                new { p_token = token, p_kid = kullaniciId }
+                new { p_token = token, p_kid = yeniKullanici.KullaniciId }
             );
 
             Kaydet();

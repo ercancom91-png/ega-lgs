@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   epostaDogrulamaKoduGonder,
   fotoDosyasiniIsle,
@@ -22,7 +22,12 @@ export default function GirisKayitModal({
   basarili,
 }: Props) {
   const fotoRef = useRef<HTMLInputElement | null>(null);
+  const modalKutuRef = useRef<HTMLDivElement | null>(null);
   const [mod, setMod] = useState<"giris" | "kayit">(baslangicMod);
+
+  useEffect(() => {
+    setMod(baslangicMod);
+  }, [baslangicMod]);
 
   // Giriş alanları
   const [girisEposta, setGirisEposta] = useState("");
@@ -47,6 +52,10 @@ export default function GirisKayitModal({
     yazi: string;
   } | null>(null);
 
+  const basaKaydir = () => {
+    modalKutuRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const fotoYukle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const dosya = e.target.files?.[0];
     if (!dosya) return;
@@ -67,6 +76,7 @@ export default function GirisKayitModal({
     setYukleniyor(false);
     if (!sonuc.ok) {
       setMesaj({ tur: "hata", yazi: sonuc.mesaj });
+      basaKaydir();
       return;
     }
     setMesaj({ tur: "ok", yazi: sonuc.mesaj });
@@ -81,14 +91,17 @@ export default function GirisKayitModal({
     setMesaj(null);
     if (!ad.trim()) {
       setMesaj({ tur: "hata", yazi: "Lütfen adınızı girin." });
+      basaKaydir();
       return;
     }
     if (!soyad.trim()) {
       setMesaj({ tur: "hata", yazi: "Lütfen soyadınızı girin." });
+      basaKaydir();
       return;
     }
     if (parola.length < 6) {
       setMesaj({ tur: "hata", yazi: "Parola en az 6 karakter olmalıdır." });
+      basaKaydir();
       return;
     }
     if (parola !== parolaTekrar) {
@@ -96,6 +109,7 @@ export default function GirisKayitModal({
         tur: "hata",
         yazi: "Girdiğiniz parolalar birbiriyle eşleşmiyor.",
       });
+      basaKaydir();
       return;
     }
     setYukleniyor(true);
@@ -108,12 +122,14 @@ export default function GirisKayitModal({
     setYukleniyor(false);
     if (!yanit.ok) {
       setMesaj({ tur: "hata", yazi: yanit.mesaj });
+      basaKaydir();
       return;
     }
     setKayitAdim("dogrulama");
-    setDogrulamaKodu("");
+    setDogrulamaKodu(yanit.dogrulamaKodu || "");
     setGonderilenKodBilgi(yanit.dogrulamaKodu || null);
     setMesaj({ tur: "ok", yazi: yanit.mesaj });
+    basaKaydir();
   };
 
   const handleKayitTamamla = async (e: React.FormEvent) => {
@@ -124,6 +140,7 @@ export default function GirisKayitModal({
         tur: "hata",
         yazi: "Lütfen e-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.",
       });
+      basaKaydir();
       return;
     }
     setYukleniyor(true);
@@ -138,6 +155,7 @@ export default function GirisKayitModal({
     setYukleniyor(false);
     if (!sonuc.ok) {
       setMesaj({ tur: "hata", yazi: sonuc.mesaj });
+      basaKaydir();
       return;
     }
     setMesaj({ tur: "ok", yazi: sonuc.mesaj });
@@ -148,13 +166,12 @@ export default function GirisKayitModal({
   };
 
   return (
-    <div
-      className="modal-bg giris-modal-kapsam"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) kapat();
-      }}
-    >
-      <div className="modal orta kaydir" style={{ maxWidth: 540 }}>
+    <div className="modal-bg giris-modal-kapsam">
+      <div
+        ref={modalKutuRef}
+        className="modal orta kaydir"
+        style={{ maxWidth: 540 }}
+      >
         <div className="modal-ust">
           <div className="row" style={{ gap: 10 }}>
             <span className="eyebrow">ORACLE SQL · ÜYELİK GEREKLİ</span>
@@ -227,16 +244,19 @@ export default function GirisKayitModal({
           <form onSubmit={handleGiris} className="stack" style={{ gap: 14 }}>
             <div>
               <label className="small muted" htmlFor="modal-giris-eposta">
-                E-posta Adresi
+                Kullanıcı Adı veya E-posta
               </label>
               <input
                 id="modal-giris-eposta"
-                type="email"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
                 autoFocus
                 value={girisEposta}
                 onChange={(e) => setGirisEposta(e.target.value)}
-                placeholder="ogrenci@okul.com"
+                placeholder="kullanici.adi veya eposta@okul.com"
                 style={{ width: "100%", marginTop: 6 }}
               />
             </div>

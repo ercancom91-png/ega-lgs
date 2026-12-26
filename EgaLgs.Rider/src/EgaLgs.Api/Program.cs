@@ -1,6 +1,52 @@
 using EgaLgs.Api.Database;
 using EgaLgs.Api.Models;
 
+// 5180 portunu meşgul eden eski bir arka plan EgaLgs.Api işlemi varsa otomatik sonlandır
+if (!args.Contains("--self-test") && File.Exists("/usr/sbin/lsof"))
+{
+    try
+    {
+        var myPid = Environment.ProcessId;
+        var psi = new System.Diagnostics.ProcessStartInfo("/usr/sbin/lsof", "-ti :5180")
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        using var proc = System.Diagnostics.Process.Start(psi);
+        if (proc != null)
+        {
+            var cikti = proc.StandardOutput.ReadToEnd();
+            proc.WaitForExit(2000);
+            var temizlendi = false;
+            foreach (var satir in cikti.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (int.TryParse(satir, out var pid) && pid > 0 && pid != myPid)
+                {
+                    Console.WriteLine($"[EGA PORT TEMİZLEYİCİ] 5180 portunu kullanan eski işlem (PID: {pid}) kapatılıyor...");
+                    try
+                    {
+                        System.Diagnostics.Process.GetProcessById(pid).Kill(true);
+                    }
+                    catch
+                    {
+                        System.Diagnostics.Process.Start("/bin/kill", $"-9 {pid}")?.WaitForExit(1000);
+                    }
+                    temizlendi = true;
+                }
+            }
+            if (temizlendi)
+            {
+                Thread.Sleep(450);
+            }
+        }
+    }
+    catch
+    {
+        // ignore port cleanup error
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<OracleSqlRepository>();
@@ -16,10 +62,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Başlangıçta OracleSqlRepository ve 8 tabloyu (JSON + SQLite + SQL Log) anında hazırla
+var baslangicRepo = app.Services.GetRequiredService<OracleSqlRepository>();
+Console.WriteLine("[EGA ORACLE SQL] Veritabanı motoru ve 8 tablo başarıyla başlatıldı.");
+
 if (args.Contains("--self-test"))
 {
-    var repo = app.Services.GetRequiredService<OracleSqlRepository>();
-    var (regOk, regMsg, _) = repo.KullaniciKayitOl(new KayitIstekDto
+    var (regOk, regMsg, _) = baslangicRepo.KullaniciKayitOl(new KayitIstekDto
     {
         Ad = "Test",
         Soyad = "Öğrenci",
@@ -51,10 +100,10 @@ app.MapGet("/api/health", (OracleSqlRepository repo) =>
 
 app.MapPost("/api/auth/send-code", (OtpGonderIstekDto istek, OracleSqlRepository repo) =>
 {
-    var (ok, mesaj, kod) = repo.DogrulamaKoduGonder(istek);
+    var (ok, mesaj, kod, smtpGonderildi) = repo.DogrulamaKoduGonder(istek);
     if (!ok)
         return Results.BadRequest(new { ok = false, mesaj });
-    return Results.Ok(new { ok = true, mesaj, kod, smtpGonderildi = false });
+    return Results.Ok(new { ok = true, mesaj, kod, smtpGonderildi });
 });
 
 app.MapPost("/api/auth/register", (KayitIstekDto istek, OracleSqlRepository repo) =>

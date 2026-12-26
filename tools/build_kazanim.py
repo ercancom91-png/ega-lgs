@@ -11,7 +11,11 @@ Her kaynak icin manifest dosyasi (.json) veya ad takimi kullanilir:
 Bulunan her soru icin 4 sik tam ve cevap anahtari eslesmeli.
 Cikti: build/cikti/kazanim.json  (build_havuz.py bunu okur)
 """
-import fitz, json, os, re, sys, glob, collections
+import json, os, re, sys, glob, collections, subprocess
+try:
+    import fitz
+except ImportError:
+    fitz = None
 
 ROOT = "/Users/ercan/Documents/Qoder/lgs-hazirlik"
 CIKTI = os.path.join(ROOT, "build", "cikti")
@@ -249,14 +253,22 @@ def konu_cikar(metin, soru_pos):
 
 
 def metin_oku(yol):
+    if fitz is not None:
+        try:
+            doc = fitz.open(yol)
+            metin = temizle("\n".join(p.get_text("text") for p in doc))
+            doc.close()
+            return metin
+        except Exception as e:
+            print(f"  ! acilamadi: {e}")
+            return None
     try:
-        doc = fitz.open(yol)
+        res = subprocess.run(["/tmp/pdf_dump", yol], capture_output=True, text=True, timeout=30)
+        if res.returncode == 0 and res.stdout:
+            return temizle(res.stdout)
     except Exception as e:
-        print(f"  ! acilamadi: {e}")
-        return None
-    metin = temizle("\n".join(p.get_text("text") for p in doc))
-    doc.close()
-    return metin
+        print(f"  ! pdf_dump hata: {e}")
+    return None
 
 
 def dis_anahtar_bul(yol):

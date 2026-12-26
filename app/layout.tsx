@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Nav from "@/components/Nav";
-import KilitPerdesi from "@/components/KilitPerdesi";
+import Kabuk from "@/components/Kabuk";
 
 export const metadata: Metadata = {
   title: "EGA · LGS Hazırlık Platformu",
@@ -28,16 +27,7 @@ export default function RootLayout({
         <div className="bg-fx" aria-hidden>
           <div className="grid-lines" />
         </div>
-        <Nav />
-        <KilitPerdesi />
-        <main className="shell">{children}</main>
-        <footer className="footer">
-          <b>EGA</b> — MEB çıkmış sorular, çalışma kitapları ve resmî LGS kurallarıyla
-          hazırlanan ücretsiz hazırlık platformu.
-          <br />
-          Puanlama MEB kılavuzundaki formülle (ham puan = doğru − yanlış/3, katsayı 4/1)
-          hesaplanır; tahmini değerdir.
-        </footer>
+        <Kabuk>{children}</Kabuk>
       </body>
     </html>
   );

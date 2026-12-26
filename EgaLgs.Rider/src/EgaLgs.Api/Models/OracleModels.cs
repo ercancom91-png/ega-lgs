@@ -121,6 +121,9 @@ public sealed class OtpGonderIstekDto
 {
     [JsonPropertyName("eposta")] public string Eposta { get; set; } = string.Empty;
     [JsonPropertyName("ad")] public string Ad { get; set; } = "Öğrenci";
+    [JsonPropertyName("soyad")] public string? Soyad { get; set; }
+    [JsonPropertyName("parola")] public string? Parola { get; set; }
+    [JsonPropertyName("foto")] public string? Foto { get; set; }
 }
 
 public sealed class KayitIstekDto

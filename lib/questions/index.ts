@@ -1,5 +1,6 @@
 import type { Ders, Harf, Soru, Zorluk } from "../types";
 import { HAVUZ, HavuzSoru } from "../soruHavuzu";
+import { DERS_KONU_KATALOGU, kanonikKonuBul } from "../konuKartlari";
 import TURKCE from "./turkce";
 import MATEMATIK from "./matematik";
 import FEN from "./fen";
@@ -17,12 +18,14 @@ const ORIJINAL: Soru[] = [
 ];
 
 /** PDF/OCR'dan çıkarılan havuzu sitedeki Soru tipine dönüştürür. */
-function donustur(h: HavuzSoru): Soru {
+function donustur(h: HavuzSoru, idx: number): Soru {
   const gorsel = Object.values(h.secenekler).some((v) => v.startsWith("[görsel]"));
+  const ders = h.ders as Ders;
+  const secMetin = Object.values(h.secenekler).join(" ");
   return {
     id: h.id,
-    ders: h.ders as Ders,
-    konu: h.konu,
+    ders,
+    konu: kanonikKonuBul(ders, h.konu, h.metin, secMetin, idx),
     zorluk: (h.zorluk || 1) as Zorluk,
     metin: h.metin,
     gorselUrl: h.gorselUrl,
@@ -39,8 +42,19 @@ function donustur(h: HavuzSoru): Soru {
   };
 }
 
+function orijinalNormalizeEt(s: Soru, idx: number): Soru {
+  const secMetin = s.secenekler.map((x) => x.text).join(" ");
+  return {
+    ...s,
+    konu: kanonikKonuBul(s.ders, s.konu, s.metin, secMetin, idx),
+  };
+}
+
 /** Ana soru havuzu: MEB/Çıkmış PDF'lerinden çıkarılanlar + orijinal banka. */
-export const BANK: Soru[] = [...HAVUZ.map(donustur), ...ORIJINAL];
+export const BANK: Soru[] = [
+  ...HAVUZ.map(donustur),
+  ...ORIJINAL.map(orijinalNormalizeEt),
+];
 
 const byId = new Map(BANK.map((s) => [s.id, s]));
 
@@ -99,6 +113,16 @@ export function karistir<T>(arr: T[], rnd: () => number): T[] {
 }
 
 export function konular(ders?: Ders): string[] {
-  const set = new Set(BANK.filter((s) => !ders || s.ders === ders).map((s) => s.konu));
-  return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+  if (ders && DERS_KONU_KATALOGU[ders]) {
+    const mevcutSet = new Set(
+      BANK.filter((s) => s.ders === ders).map((s) => s.konu)
+    );
+    return DERS_KONU_KATALOGU[ders]
+      .map((k) => k.ad)
+      .filter((ad) => mevcutSet.has(ad));
+  }
+  const set = new Set(
+    BANK.filter((s) => !ders || s.ders === ders).map((s) => s.konu)
+  );
+  return Array.from(set);
 }

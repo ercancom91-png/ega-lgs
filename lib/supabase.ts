@@ -114,6 +114,9 @@ export function aktifOturumAl(): KullaniciOturumu | null {
   }
 }
 
+/** Öğrenci oturumu değiştiğinde (giriş / çıkış) aynı sekmedeki sayfaları haberdar eder. */
+export const OTURUM_OLAY = "ega-ogrenci-oturum-degisti";
+
 function aktifOturumYaz(oturum: KullaniciOturumu | null) {
   if (typeof window === "undefined") return;
   try {
@@ -124,6 +127,11 @@ function aktifOturumYaz(oturum: KullaniciOturumu | null) {
     }
   } catch {
     /* kota */
+  }
+  try {
+    window.dispatchEvent(new Event(OTURUM_OLAY));
+  } catch {
+    /* yoksay */
   }
 }
 
@@ -161,8 +169,13 @@ export async function epostaDogrulamaKoduGonder(bilgi: {
     };
   }
 
-  // 1. Öncelik: Rider C# Oracle SQL Backend üzerinden doğrulama kodu üret ve e-posta gönder
-  const apiYanit = await oracleApiDogrulamaKoduGonder(eposta, ad);
+  // 1. Öncelik: Rider C# Oracle SQL Backend üzerinden doğrulama kodu üret ve öğrenciyi veritabanına kaydet
+  const apiYanit = await oracleApiDogrulamaKoduGonder(
+    eposta,
+    ad,
+    bilgi.soyad.trim(),
+    bilgi.parola.trim()
+  );
   if (apiYanit.ulasildi) {
     if (!apiYanit.ok) {
       return {
@@ -364,7 +377,7 @@ export async function supabaseGirisYap(
 }> {
   const eposta = epostaHam.trim().toLowerCase();
   if (!eposta || !parola) {
-    return { ok: false, mesaj: "E-posta ve parola alanları zorunludur." };
+    return { ok: false, mesaj: "Kullanıcı adı (veya e-posta) ve parola alanları zorunludur." };
   }
 
   const oracleYanit = await oracleApiGirisYap(eposta, parola);

@@ -12,3 +12,20 @@ build/kaynaklar/
 .idea/
 __pycache__/
 *.pyc
+
+# Derleme / statik dışa aktarım artıkları
+.statik-api-yedek/
+tsconfig.tsbuildinfo
+
+# Çalışma zamanı Oracle/SQLite depolama dosyaları (sunucu çalışırken üretilir)
+EgaLgs.Rider/src/EgaLgs.Api/Database/egalgs_oracle_storage.json
+EgaLgs.Rider/src/EgaLgs.Api/Database/*.sqlite
+EgaLgs.Rider/src/EgaLgs.Api/Database/*.sqlite-journal
+EgaLgs.Rider/src/EgaLgs.Api/Database/*.sqlite-wal
+EgaLgs.Rider/src/EgaLgs.Api/Database/*.sqlite-shm
+EgaLgs.Rider/src/EgaLgs.Api/Database/oracle_sql_executed.log
+
+# IDE / araç artıkları
+EgaLgs.Rider/.run/
+EgaLgs.Rider/.local/
+Library/

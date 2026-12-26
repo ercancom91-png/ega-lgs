@@ -1,0 +1,154 @@
+{
+  "olusturmaTarihi": "2026-12-26T10:27:36.826Z",
+  "sunucu": "http://localhost:3000",
+  "ogretmenParolasi": "Ogretmen2026!",
+  "ogrenciParolasi": "Ogrenci2026!",
+  "ogretmenler": [
+    {
+      "ad": "Ayşe",
+      "soyad": "Yılmaz",
+      "kullaniciAdi": "ayse.yilmaz",
+      "eposta": "ayse.yilmaz@ega.test",
+      "parola": "Ogretmen2026!",
+      "brans": "Matematik",
+      "okul": "Atatürk Ortaokulu",
+      "siniflar": [
+        "8-A Matematik Grubu"
+      ]
+    },
+    {
+      "ad": "Mehmet",
+      "soyad": "Kaya",
+      "kullaniciAdi": "mehmet.kaya",
+      "eposta": "mehmet.kaya@ega.test",
+      "parola": "Ogretmen2026!",
+      "brans": "Türkçe",
+      "okul": "Cumhuriyet Ortaokulu",
+      "siniflar": [
+        "8-B Türkçe Grubu"
+      ]
+    }
+  ],
+  "ogrenciler": [
+    {
+      "ad": "Elif",
+      "soyad": "Kaya",
+      "kullaniciAdi": "elif.kaya",
+      "eposta": "elif.kaya@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-A Matematik Grubu"
+    },
+    {
+      "ad": "Emre",
+      "soyad": "Demir",
+      "kullaniciAdi": "emre.demir",
+      "eposta": "emre.demir@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-A Matematik Grubu"
+    },
+    {
+      "ad": "Zeynep",
+      "soyad": "Şahin",
+      "kullaniciAdi": "zeynep.sahin",
+      "eposta": "zeynep.sahin@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-A Matematik Grubu"
+    },
+    {
+      "ad": "Mert",
+      "soyad": "Çelik",
+      "kullaniciAdi": "mert.celik",
+      "eposta": "mert.celik@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-A Matematik Grubu"
+    },
+    {
+      "ad": "Selin",
+      "soyad": "Arslan",
+      "kullaniciAdi": "selin.arslan",
+      "eposta": "selin.arslan@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-B Türkçe Grubu"
+    },
+    {
+      "ad": "Can",
+      "soyad": "Aydın",
+      "kullaniciAdi": "can.aydin",
+      "eposta": "can.aydin@ega.test",
+      "parola": "Ogrenci2026!",
+      "sinif": "8-B Türkçe Grubu"
+    }
+  ],
+  "siniflar": [
+    {
+      "ad": "8-A Matematik Grubu",
+      "seviye": "8",
+      "kod": "NSRZX7",
+      "ogretmen": "Ayşe Yılmaz",
+      "ogrenciSayisi": 4
+    },
+    {
+      "ad": "8-B Türkçe Grubu",
+      "seviye": "8",
+      "kod": "UYYPEF",
+      "ogretmen": "Mehmet Kaya",
+      "ogrenciSayisi": 2
+    }
+  ],
+  "odevler": [
+    {
+      "id": "ODV-CAFA574F134F7BDC",
+      "baslik": "Cebirsel İfadeler – Ödev 1",
+      "atamaSayisi": 4,
+      "soruSayisi": 5,
+      "ders": "Matematik",
+      "ogretmen": "Ayşe Yılmaz",
+      "tur": "Ödev"
+    },
+    {
+      "id": "ODV-DEAAFCFFE8D087E9",
+      "baslik": "Matematik Deneme Sınavı – 1",
+      "atamaSayisi": 4,
+      "soruSayisi": 5,
+      "ders": "Matematik",
+      "ogretmen": "Ayşe Yılmaz",
+      "tur": "Deneme Sınavı"
+    },
+    {
+      "id": "ODV-5F3DE8F555C43541",
+      "baslik": "Sözcükte Anlam – Çalışma Kağıdı",
+      "atamaSayisi": 2,
+      "soruSayisi": 4,
+      "ders": "Türkçe",
+      "ogretmen": "Mehmet Kaya",
+      "tur": "Çalışma Kağıdı"
+    },
+    {
+      "id": "ODV-0EFEA9B75BF539A6",
+      "baslik": "Paragrafta Anlam – Etkinlik",
+      "atamaSayisi": 2,
+      "soruSayisi": 3,
+      "ders": "Türkçe",
+      "ogretmen": "Mehmet Kaya",
+      "tur": "Etkinlik"
+    }
+  ],
+  "teslimler": [
+    {
+      "ogrenci": "Elif Kaya",
+      "odev": "Cebirsel İfadeler – Ödev 1",
+      "dogru": 4,
+      "yanlis": 1,
+      "bos": 0,
+      "puan": 80
+    },
+    {
+      "ogrenci": "Selin Arslan",
+      "odev": "Sözcükte Anlam – Çalışma Kağıdı",
+      "dogru": 4,
+      "yanlis": 0,
+      "bos": 0,
+      "puan": 100
+    }
+  ]
+}

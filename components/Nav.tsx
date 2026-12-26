@@ -87,13 +87,16 @@ export default function Nav() {
   useEffect(() => {
     const yakala = (e: MouseEvent) => {
       if (aktifOturumAl()) return;
+      if (document.querySelector(".modal-bg")) return;
+
       const hedef = e.target as HTMLElement | null;
       if (!hedef) return;
 
       if (
         hedef.closest(".giris-modal-kapsam") ||
         hedef.closest(".auth-form-kutu") ||
-        hedef.closest(".nav-burger")
+        hedef.closest(".nav-burger") ||
+        hedef.closest(".misafir-serit")
       ) {
         return;
       }
@@ -253,6 +256,15 @@ export default function Nav() {
                 {profilMenuAcik && (
                   <div className="nav-profil-menu" role="menu">
                     <Link
+                      href="/odevler/"
+                      className="nav-profil-item"
+                      role="menuitem"
+                      onClick={() => setProfilMenuAcik(false)}
+                    >
+                      <span>📚</span>
+                      <span>Ödevlerim</span>
+                    </Link>
+                    <Link
                       href="/profil/"
                       className="nav-profil-item"
                       role="menuitem"
@@ -343,6 +355,12 @@ export default function Nav() {
               </Link>
               {oturumVar ? (
                 <>
+                  <Link
+                    href="/odevler/"
+                    className={`nav-mobil-link ${yol.startsWith("/odevler") ? "active" : ""}`}
+                  >
+                    📚 Ödevlerim
+                  </Link>
                   <Link
                     href="/profil/"
                     className={`nav-mobil-link ${yol.startsWith("/profil") ? "active" : ""}`}

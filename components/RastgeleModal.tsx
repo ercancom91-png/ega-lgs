@@ -43,10 +43,9 @@ export default function RastgeleModal({ kapat }: Props) {
   };
 
   return (
-    <div className="modal-bg" onClick={kapat}>
+    <div className="modal-bg">
       <div
         className="modal orta kaydir"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Rastgele soru"
       >

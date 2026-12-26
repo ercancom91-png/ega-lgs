@@ -4,8 +4,10 @@
   "private": true,
   "description": "EGA — LGS hazırlık platformu: çıkmış denemeler, üretilmiş denemeler, soru bankası, MEB çalışma kitapları ve istatistik",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node tools/dev-all.mjs",
+    "dev:next": "next dev",
+    "build": "node tools/next-build.mjs",
+    "build:static": "NEXT_STATIC_EXPORT=1 node tools/next-build.mjs",
     "start": "next start",
     "lint": "next lint"
   },

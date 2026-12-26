@@ -45,10 +45,9 @@ export default function DenemeUretModal({ kapat }: Props) {
     setDersler((l) => (l.includes(d) ? l.filter((x) => x !== d) : [...l, d]));
 
   return (
-    <div className="modal-bg" onClick={kapat}>
+    <div className="modal-bg">
       <div
         className="modal genis kaydir"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Deneme oluştur"
       >

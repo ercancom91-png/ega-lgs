@@ -32,3 +32,23 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # Üretim derlemesi (out/)
 ```
+
+## Demo / Test Hesapları
+
+Giriş ve öğretmen paneli sunucu modunda (`npm run dev`) çalışır. Hazır demo hesapları:
+
+| Rol | Ad Soyad | Kullanıcı Adı | Parola | Sınıf / Branş |
+|---|---|---|---|---|
+| Öğretmen | Ayşe Yılmaz | `ayse.yilmaz` | `Ogretmen2026!` | Matematik · 8-A Matematik Grubu |
+| Öğretmen | Mehmet Kaya | `mehmet.kaya` | `Ogretmen2026!` | Türkçe · 8-B Türkçe Grubu |
+| Öğrenci | Elif Kaya | `elif.kaya` | `Ogrenci2026!` | 8-A Matematik Grubu |
+| Öğrenci | Emre Demir | `emre.demir` | `Ogrenci2026!` | 8-A Matematik Grubu |
+| Öğrenci | Zeynep Şahin | `zeynep.sahin` | `Ogrenci2026!` | 8-A Matematik Grubu |
+| Öğrenci | Mert Çelik | `mert.celik` | `Ogrenci2026!` | 8-A Matematik Grubu |
+| Öğrenci | Selin Arslan | `selin.arslan` | `Ogrenci2026!` | 8-B Türkçe Grubu |
+| Öğrenci | Can Aydın | `can.aydin` | `Ogrenci2026!` | 8-B Türkçe Grubu |
+
+- Girişte **kullanıcı adı** (e-postanın `@` öncesi) veya tam e-posta kullanılabilir. Öğretmen ve öğrenci hesapları ayrıdır: öğretmen kullanıcı adı öğrenci girişinde **"Böyle bir öğrenci yok."**, öğrenci kullanıcı adı öğretmen girişinde **"Böyle bir öğretmen hesabı yok."** hatası verir.
+- Öğrenci girişi: `/giris/` · Öğretmen girişi: `/ogretmen/giris/`
+- Demo hesapları, sınıfları (katılım kodlarıyla), ödev/deneme içeriklerini ve örnek teslimleri sıfırdan üretmek için: `node tools/demo-kullanicilar.mjs` (eski `@ega.test` kayıtlarını temizler, gerçek hesaplara dokunmaz).
+- Giriş bilgileri PDF'i: `EGA-Test-Kullanicilari.pdf` — yeniden üretmek için: `/usr/bin/python3 tools/test-kullanicilari-pdf.py`

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   epostaDogrulamaKoduGonder,
@@ -8,6 +9,7 @@ import {
   kullaniciGirisYap,
   kullaniciKayitOl,
 } from "@/lib/store";
+import { ogretmenGirisIstek } from "@/lib/ogretmenApi";
 
 interface Props {
   baslangicMod?: "giris" | "kayit";
@@ -22,9 +24,11 @@ export default function GirisKayitModal({
   kapat,
   basarili,
 }: Props) {
+  const router = useRouter();
   const fotoRef = useRef<HTMLInputElement | null>(null);
   const modalKutuRef = useRef<HTMLDivElement | null>(null);
   const [mod, setMod] = useState<"giris" | "kayit">(baslangicMod);
+  const [rol, setRol] = useState<"ogrenci" | "ogretmen">("ogrenci");
 
   useEffect(() => {
     setMod(baslangicMod);
@@ -33,6 +37,10 @@ export default function GirisKayitModal({
   // Giriş alanları
   const [girisEposta, setGirisEposta] = useState("");
   const [girisParola, setGirisParola] = useState("");
+
+  // Öğretmen giriş alanları
+  const [ogretmenEposta, setOgretmenEposta] = useState("");
+  const [ogretmenParola, setOgretmenParola] = useState("");
 
   // Kayıt alanları (Adım 1: Bilgiler, Adım 2: E-posta Doğrulama Kodu)
   const [kayitAdim, setKayitAdim] = useState<"bilgi" | "dogrulama">("bilgi");
@@ -84,6 +92,35 @@ export default function GirisKayitModal({
     setTimeout(() => {
       basarili?.();
       kapat();
+    }, 350);
+  };
+
+  const handleOgretmenGiris = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMesaj(null);
+    if (!ogretmenEposta.trim() || !ogretmenParola.trim()) {
+      setMesaj({
+        tur: "hata",
+        yazi: "Kullanıcı adı (veya e-posta) ve parola alanlarını doldurun.",
+      });
+      return;
+    }
+    setYukleniyor(true);
+    const yanit = await ogretmenGirisIstek(ogretmenEposta, ogretmenParola);
+    setYukleniyor(false);
+    if (!yanit.ok) {
+      setMesaj({
+        tur: "hata",
+        yazi: yanit.mesaj || "Öğretmen girişi yapılamadı.",
+      });
+      basaKaydir();
+      return;
+    }
+    setMesaj({ tur: "ok", yazi: yanit.mesaj || "Giriş başarılı." });
+    setTimeout(() => {
+      basarili?.();
+      kapat();
+      router.push("/ogretmen/");
     }, 350);
   };
 
@@ -241,7 +278,114 @@ export default function GirisKayitModal({
           </div>
         )}
 
-        {mod === "giris" ? (
+        {mod === "giris" && (
+          <div
+            className="giris-rol-secim"
+            role="group"
+            aria-label="Giriş türünü seçin"
+          >
+            <button
+              type="button"
+              className={`giris-rol-kart ${rol === "ogrenci" ? "on" : ""}`}
+              aria-pressed={rol === "ogrenci"}
+              onClick={() => {
+                setRol("ogrenci");
+                setMesaj(null);
+              }}
+            >
+              <span className="giris-rol-ikon" aria-hidden="true">
+                🎓
+              </span>
+              <b>Öğrenci Girişi</b>
+              <em>Soru çöz, ödevlerini takip et</em>
+            </button>
+            <button
+              type="button"
+              className={`giris-rol-kart ${rol === "ogretmen" ? "on" : ""}`}
+              aria-pressed={rol === "ogretmen"}
+              onClick={() => {
+                setRol("ogretmen");
+                setMesaj(null);
+              }}
+            >
+              <span className="giris-rol-ikon" aria-hidden="true">
+                🧑‍🏫
+              </span>
+              <b>Öğretmen Girişi</b>
+              <em>Sınıf ve ödevlerini yönet</em>
+            </button>
+          </div>
+        )}
+
+        {mod === "giris" && rol === "ogretmen" ? (
+          <form
+            onSubmit={handleOgretmenGiris}
+            className="stack"
+            style={{ gap: 14 }}
+          >
+            <div>
+              <label className="small muted" htmlFor="modal-ogretmen-eposta">
+                Öğretmen Kullanıcı Adı veya E-posta
+              </label>
+              <input
+                id="modal-ogretmen-eposta"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                autoFocus
+                value={ogretmenEposta}
+                onChange={(e) => setOgretmenEposta(e.target.value)}
+                placeholder="ogretmen.adi veya ogretmen@okul.com"
+                style={{ width: "100%", marginTop: 6 }}
+              />
+            </div>
+
+            <div>
+              <label className="small muted" htmlFor="modal-ogretmen-parola">
+                Parola
+              </label>
+              <input
+                id="modal-ogretmen-parola"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={ogretmenParola}
+                onChange={(e) => setOgretmenParola(e.target.value)}
+                placeholder="••••••••"
+                style={{ width: "100%", marginTop: 6 }}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg"
+              disabled={yukleniyor}
+              style={{ width: "100%", justifyContent: "center", marginTop: 4 }}
+            >
+              {yukleniyor ? "Giriş yapılıyor..." : "Öğretmen Girişi Yap →"}
+            </button>
+
+            <div className="between wrap" style={{ paddingTop: 4 }}>
+              <span className="small muted">Öğretmen hesabın yok mu?</span>
+              <Link
+                href="/ogretmen/giris/?mod=kayit"
+                className="avatar-link"
+                onClick={kapat}
+              >
+                Öğretmen kaydı oluştur →
+              </Link>
+            </div>
+
+            <div className="small muted" style={{ paddingTop: 2 }}>
+              Öğretmen hesapları öğrenci hesaplarından ayrıdır.{" "}
+              <Link href="/ogretmen/giris/" onClick={kapat}>
+                Öğretmen Paneli →
+              </Link>
+            </div>
+          </form>
+        ) : mod === "giris" ? (
           <form onSubmit={handleGiris} className="stack" style={{ gap: 14 }}>
             <div>
               <label className="small muted" htmlFor="modal-giris-eposta">
@@ -302,10 +446,18 @@ export default function GirisKayitModal({
             </div>
 
             <div className="small muted" style={{ paddingTop: 2 }}>
-              Öğretmen misiniz?{" "}
-              <Link href="/ogretmen/giris/" onClick={kapat}>
-                Öğretmen Paneli girişi →
-              </Link>
+              Öğretmen misiniz? Yukarıdan{" "}
+              <button
+                type="button"
+                className="avatar-link"
+                onClick={() => {
+                  setRol("ogretmen");
+                  setMesaj(null);
+                }}
+              >
+                Öğretmen Girişi
+              </button>{" "}
+              seçin.
             </div>
           </form>
         ) : kayitAdim === "bilgi" ? (
@@ -522,6 +674,21 @@ export default function GirisKayitModal({
               </button>
             </div>
           </form>
+        )}
+        {mod === "kayit" && (
+          <div
+            className="small muted"
+            style={{
+              paddingTop: 12,
+              marginTop: 14,
+              borderTop: "1px solid var(--line)",
+            }}
+          >
+            Öğretmen misiniz?{" "}
+            <Link href="/ogretmen/giris/?mod=kayit" onClick={kapat}>
+              Öğretmen kaydı oluştur →
+            </Link>
+          </div>
         )}
       </div>
     </div>

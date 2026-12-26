@@ -13,18 +13,36 @@ import {
 } from "@/lib/store";
 import { aktifOturumAl, supabaseYapilandirildiMi } from "@/lib/supabase";
 import { oracleDurumAl } from "@/lib/oracle";
+import {
+  ogretmenCikisIstek,
+  ogretmenGirisIstek,
+  ogretmenOturumAl,
+  type OgretmenOturumu,
+} from "@/lib/ogretmenApi";
+
+type GirisRolu = "ogrenci" | "ogretmen";
 
 export default function GirisSayfasi() {
   const router = useRouter();
   const veri = useVeri();
   const fotoRef = useRef<HTMLInputElement | null>(null);
 
+  // Öğretmen / Öğrenci giriş seçimi (X tarzı iki giriş)
+  const [rol, setRol] = useState<GirisRolu>("ogrenci");
   const [mod, setMod] = useState<"giris" | "kayit">("giris");
   const [oturum, setOturum] = useState(() => aktifOturumAl());
+  const [ogretmenOturum, setOgretmenOturum] = useState<OgretmenOturumu | null>(
+    null
+  );
 
-  // Giriş alanları
+  // Öğrenci giriş alanları
   const [girisEposta, setGirisEposta] = useState("");
   const [girisParola, setGirisParola] = useState("");
+
+  // Öğretmen giriş alanları
+  const [ogretmenEposta, setOgretmenEposta] = useState("");
+  const [ogretmenParola, setOgretmenParola] = useState("");
+  const [ogretmenYukleniyor, setOgretmenYukleniyor] = useState(false);
 
   // Kayıt alanları (Adım 1: Bilgiler, Adım 2: E-posta Doğrulama Kodu)
   const [kayitAdim, setKayitAdim] = useState<"bilgi" | "dogrulama">("bilgi");
@@ -47,11 +65,18 @@ export default function GirisSayfasi() {
 
   useEffect(() => {
     setOturum(aktifOturumAl());
+    setOgretmenOturum(ogretmenOturumAl());
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search);
       if (p.get("mod") === "kayit") setMod("kayit");
+      if (p.get("rol") === "ogretmen") setRol("ogretmen");
     }
   }, []);
+
+  const rolDegistir = (yeni: GirisRolu) => {
+    setRol(yeni);
+    setMesaj(null);
+  };
 
   const fotoYukle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const dosya = e.target.files?.[0];
@@ -78,6 +103,28 @@ export default function GirisSayfasi() {
     setOturum(sonuc.oturum || null);
     setMesaj({ tur: "ok", yazi: sonuc.mesaj });
     setTimeout(() => router.push("/profil/"), 500);
+  };
+
+  const handleOgretmenGiris = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMesaj(null);
+    if (!ogretmenEposta.trim() || !ogretmenParola.trim()) {
+      setMesaj({
+        tur: "hata",
+        yazi: "Kullanıcı adı (veya e-posta) ve parola alanlarını doldurun.",
+      });
+      return;
+    }
+    setOgretmenYukleniyor(true);
+    const yanit = await ogretmenGirisIstek(ogretmenEposta, ogretmenParola);
+    setOgretmenYukleniyor(false);
+    if (!yanit.ok) {
+      setMesaj({ tur: "hata", yazi: yanit.mesaj || "Giriş yapılamadı." });
+      return;
+    }
+    setOgretmenOturum(ogretmenOturumAl());
+    setMesaj({ tur: "ok", yazi: yanit.mesaj || "Giriş başarılı." });
+    setTimeout(() => router.push("/ogretmen/"), 450);
   };
 
   const kodGonder = async (e?: React.FormEvent) => {
@@ -157,47 +204,103 @@ export default function GirisSayfasi() {
       <div className="auth-layout">
         {/* SOL BİLGİ PANELİ */}
         <div className="auth-hero panel panel-pad">
-          <p className="eyebrow">EGA · BULUT HESAP & VERİTABANI</p>
+          <p className="eyebrow">
+            {rol === "ogretmen"
+              ? "EGA · EĞİTİMCİLER İÇİN ÖĞRETMEN PANELİ"
+              : "EGA · ÖĞRENCİ HESABI & VERİTABANI"}
+          </p>
           <h1 className="h-sec" style={{ margin: "14px 0 12px" }}>
-            LGS Hazırlıkta Tüm İlerlemen Güvende
+            {rol === "ogretmen"
+              ? "Sınıfını Yönet, Ödevini Oluştur, Öğrencini Takip Et"
+              : "LGS Hazırlıkta Tüm İlerlemen Güvende"}
           </h1>
           <p className="lead" style={{ fontSize: 15.5 }}>
-            Hesabını oluşturarak çözdüğün çıkmış LGS denemelerini, konu testlerini,
-            hedef puanını ve rozetlerini <strong>Oracle SQL Veritabanı</strong>{" "}
-            altyapısıyla senkronize et.
+            {rol === "ogretmen" ? (
+              <>
+                EGA Öğretmen Paneli; sınıf ve grup oluşturma, öğrenci takibi,
+                ödev / etkinlik / deneme sınavı hazırlama ve zengin soru
+                editörünü tek ekranda toplar.
+              </>
+            ) : (
+              <>
+                Hesabını oluşturarak çözdüğün çıkmış LGS denemelerini, konu
+                testlerini, hedef puanını ve rozetlerini{" "}
+                <strong>Oracle SQL Veritabanı</strong> altyapısıyla senkronize
+                et.
+              </>
+            )}
           </p>
 
           <div className="auth-ozellik-liste">
-            <div className="auth-ozellik">
-              <span className="auth-ico">✉️</span>
-              <div>
-                <b>E-posta Doğrulama Kodu ile Güvenli Üyelik</b>
-                <p className="small muted">
-                  Kayıt sırasında e-posta adresine gönderilen 6 haneli doğrulama
-                  kodu ile hesabın güvence altına alınır.
-                </p>
-              </div>
-            </div>
-            <div className="auth-ozellik">
-              <span className="auth-ico">🗄️</span>
-              <div>
-                <b>Oracle SQL Veritabanı</b>
-                <p className="small muted">
-                  Deneme sonuçların, netlerin ve soru istatistiklerin kurumsal
-                  veritabanı şemasıyla saklanır.
-                </p>
-              </div>
-            </div>
-            <div className="auth-ozellik">
-              <span className="auth-ico">🎯</span>
-              <div>
-                <b>Kişiselleştirilmiş Hedef & Profil Fotoğrafı</b>
-                <p className="small muted">
-                  Profil fotoğrafını yükle, Profil sekmesinden hedef LGS puanını
-                  belirle ve gelişimini anlık izle.
-                </p>
-              </div>
-            </div>
+            {rol === "ogretmen" ? (
+              <>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">👥</span>
+                  <div>
+                    <b>Öğrenci Takibi</b>
+                    <p className="small muted">
+                      Sınıflarındaki her öğrencinin çözdüğü soru, doğru–yanlış,
+                      net, deneme puanı ve ödev tamamlama durumunu tek tabloda
+                      gör.
+                    </p>
+                  </div>
+                </div>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">🏫</span>
+                  <div>
+                    <b>Sınıflar & Gruplar</b>
+                    <p className="small muted">
+                      Katılım koduyla anında grup kur; öğrenciler kodu girerek
+                      sınıfa katılsın ya da e-posta ile ekle.
+                    </p>
+                  </div>
+                </div>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">✍️</span>
+                  <div>
+                    <b>Zengin Soru Oluşturucu</b>
+                    <p className="small muted">
+                      Çoktan seçmeli, doğru–yanlış, boşluk doldurma, eşleştirme
+                      ve kısa cevap; yazı tipi, madde listesi, tablo ve görsel
+                      desteğiyle.
+                    </p>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">✉️</span>
+                  <div>
+                    <b>E-posta Doğrulama Kodu ile Güvenli Üyelik</b>
+                    <p className="small muted">
+                      Kayıt sırasında e-posta adresine gönderilen 6 haneli
+                      doğrulama kodu ile hesabın güvence altına alınır.
+                    </p>
+                  </div>
+                </div>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">🗄️</span>
+                  <div>
+                    <b>Oracle SQL Veritabanı</b>
+                    <p className="small muted">
+                      Deneme sonuçların, netlerin ve soru istatistiklerin
+                      kurumsal veritabanı şemasıyla saklanır.
+                    </p>
+                  </div>
+                </div>
+                <div className="auth-ozellik">
+                  <span className="auth-ico">🎯</span>
+                  <div>
+                    <b>Kişiselleştirilmiş Hedef & Profil Fotoğrafı</b>
+                    <p className="small muted">
+                      Profil fotoğrafını yükle, Profil sekmesinden hedef LGS
+                      puanını belirle ve gelişimini anlık izle.
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="auth-db-durum">
@@ -212,6 +315,40 @@ export default function GirisSayfasi() {
 
         {/* SAĞ FORM PANELİ */}
         <div className="auth-form-kutu panel panel-pad">
+          {/* İKİ GİRİŞ: Öğrenci / Öğretmen rol seçimi (X tarzı) */}
+          <div
+            className="giris-rol-secim"
+            role="group"
+            aria-label="Giriş türünü seçin"
+          >
+            <button
+              type="button"
+              className={`giris-rol-kart ${rol === "ogrenci" ? "on" : ""}`}
+              aria-pressed={rol === "ogrenci"}
+              onClick={() => rolDegistir("ogrenci")}
+            >
+              <span className="giris-rol-ikon" aria-hidden="true">
+                🎓
+              </span>
+              <b>Öğrenci Girişi</b>
+              <em>Soru çöz, ödevlerini ve denemelerini takip et</em>
+            </button>
+            <button
+              type="button"
+              className={`giris-rol-kart ${rol === "ogretmen" ? "on" : ""}`}
+              aria-pressed={rol === "ogretmen"}
+              onClick={() => rolDegistir("ogretmen")}
+            >
+              <span className="giris-rol-ikon" aria-hidden="true">
+                🧑‍🏫
+              </span>
+              <b>Öğretmen Girişi</b>
+              <em>Sınıflarını, ödevlerini ve öğrencilerini yönet</em>
+            </button>
+          </div>
+
+          {rol === "ogrenci" ? (
+            <>
           {oturum && (
             <div className="auth-aktif-oturum">
               <div className="row" style={{ gap: 12 }}>
@@ -354,11 +491,6 @@ export default function GirisSayfasi() {
                 >
                   Hemen ücretsiz kayıt ol →
                 </button>
-              </div>
-
-              <div className="small muted" style={{ paddingTop: 4 }}>
-                Öğretmen misiniz?{" "}
-                <Link href="/ogretmen/giris/">Öğretmen Paneli girişi →</Link>
               </div>
             </form>
           ) : kayitAdim === "bilgi" ? (
@@ -589,6 +721,123 @@ export default function GirisSayfasi() {
                 </button>
               </div>
             </form>
+          )}
+            </>
+          ) : (
+            <>
+              {ogretmenOturum && (
+                <div className="auth-aktif-oturum">
+                  <div style={{ fontWeight: 700 }}>
+                    {[ogretmenOturum.ogretmen.ad, ogretmenOturum.ogretmen.soyad]
+                      .filter(Boolean)
+                      .join(" ")}
+                  </div>
+                  <div className="small muted">
+                    {ogretmenOturum.ogretmen.eposta} · Öğretmen oturumu açık
+                  </div>
+                  <div className="row wrap" style={{ marginTop: 12 }}>
+                    <Link href="/ogretmen/" className="btn btn-primary btn-sm">
+                      Öğretmen Paneline Git →
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={async () => {
+                        await ogretmenCikisIstek();
+                        setOgretmenOturum(null);
+                      }}
+                    >
+                      Çıkış Yap
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {mesaj && (
+                <div
+                  className={`auth-mesaj ${mesaj.tur === "ok" ? "ok" : "hata"}`}
+                  role="alert"
+                >
+                  {mesaj.yazi}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleOgretmenGiris}
+                className="stack"
+                style={{ gap: 16 }}
+              >
+                <div>
+                  <label
+                    className="small muted"
+                    htmlFor="ogretmen-giris-eposta"
+                  >
+                    Kullanıcı Adı veya E-posta
+                  </label>
+                  <input
+                    id="ogretmen-giris-eposta"
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={ogretmenEposta}
+                    onChange={(e) => setOgretmenEposta(e.target.value)}
+                    placeholder="ogretmen.adi veya ogretmen@okul.com"
+                    style={{ width: "100%", marginTop: 6 }}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    className="small muted"
+                    htmlFor="ogretmen-giris-parola"
+                  >
+                    Parola
+                  </label>
+                  <input
+                    id="ogretmen-giris-parola"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={ogretmenParola}
+                    onChange={(e) => setOgretmenParola(e.target.value)}
+                    placeholder="••••••••"
+                    style={{ width: "100%", marginTop: 6 }}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-lg"
+                  disabled={ogretmenYukleniyor}
+                  style={{
+                    width: "100%",
+                    justifyContent: "center",
+                    marginTop: 6,
+                  }}
+                >
+                  {ogretmenYukleniyor
+                    ? "Giriş yapılıyor..."
+                    : "Öğretmen Girişi Yap →"}
+                </button>
+
+                <div className="between wrap" style={{ paddingTop: 6 }}>
+                  <span className="small muted">Öğretmen hesabın yok mu?</span>
+                  <Link
+                    href="/ogretmen/giris/?mod=kayit"
+                    className="avatar-link"
+                  >
+                    Öğretmen kaydı oluştur →
+                  </Link>
+                </div>
+
+                <div className="small muted" style={{ paddingTop: 4 }}>
+                  Öğretmen hesapları öğrenci hesaplarından tamamen ayrıdır;
+                  öğrenci hesabıyla öğretmen girişi yapılamaz.
+                </div>
+              </form>
+            </>
           )}
         </div>
       </div>

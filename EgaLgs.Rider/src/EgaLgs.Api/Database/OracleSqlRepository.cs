@@ -11,7 +11,7 @@ namespace EgaLgs.Api.Database;
 /// Oracle SQL şeması (EGA_KULLANICILAR, EGA_OTURUMLAR, EGA_COZULEN_SORULAR, EGA_GUNLUK_AKTIVITE,
 /// EGA_DENEME_SONUCLARI, EGA_KULLANICI_ROZETLERI) üzerinde yürütür ve her SQL sorgusunu kayıt altına alır.
 /// </summary>
-public sealed class OracleSqlRepository
+public sealed partial class OracleSqlRepository
 {
     private readonly IConfiguration _config;
     private readonly string _storagePath;
@@ -21,6 +21,7 @@ public sealed class OracleSqlRepository
     private readonly bool _useExternalOracle;
     private readonly object _syncRoot = new();
     private OracleRelationalStore _db = new();
+    private DateTime _sonYuklemeUtc = DateTime.MinValue;
 
     private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
@@ -60,6 +61,7 @@ public sealed class OracleSqlRepository
                 {
                     var json = File.ReadAllText(_storagePath, Utf8NoBom);
                     _db = JsonSerializer.Deserialize<OracleRelationalStore>(json, JsonOpts) ?? new OracleRelationalStore();
+                    _sonYuklemeUtc = File.GetLastWriteTimeUtc(_storagePath);
                 }
                 catch
                 {
@@ -76,10 +78,36 @@ public sealed class OracleSqlRepository
         }
     }
 
+    /// <summary>
+    /// Depolama dosyası başka bir süreç tarafından (ör. Next.js sunucusu) güncellendiyse
+    /// bellekteki kopyayı diskteki güncel hâliyle tazeler. Çağıranlar _syncRoot kilidini tutmalıdır.
+    /// </summary>
+    private void DepoyuTazele()
+    {
+        try
+        {
+            if (!File.Exists(_storagePath)) return;
+            var yazma = File.GetLastWriteTimeUtc(_storagePath);
+            if (yazma <= _sonYuklemeUtc) return;
+            var json = File.ReadAllText(_storagePath, Utf8NoBom);
+            var db = JsonSerializer.Deserialize<OracleRelationalStore>(json, JsonOpts);
+            if (db != null)
+            {
+                _db = db;
+                _sonYuklemeUtc = yazma;
+            }
+        }
+        catch
+        {
+            // bozuk/yarım yazılmış dosyada mevcut bellek kopyasıyla devam et
+        }
+    }
+
     private void Kaydet()
     {
         var json = JsonSerializer.Serialize(_db, JsonOpts);
         File.WriteAllText(_storagePath, json, Utf8NoBom);
+        try { _sonYuklemeUtc = File.GetLastWriteTimeUtc(_storagePath); } catch { /* ignore */ }
         SqliteSenkronizeEt();
     }
 
@@ -176,6 +204,69 @@ CREATE TABLE IF NOT EXISTS EGA_DOGRULAMA_KODLARI (
     KOD TEXT NOT NULL,
     GECERLILIK_TARIHI TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS EGA_OGRETMENLER (
+    OGRETMEN_ID TEXT PRIMARY KEY,
+    AD TEXT NOT NULL,
+    SOYAD TEXT NOT NULL,
+    EPOSTA TEXT NOT NULL UNIQUE,
+    PAROLA_HASH TEXT NOT NULL,
+    PAROLA_TUZ TEXT NOT NULL,
+    BRANS TEXT,
+    OKUL TEXT,
+    FOTO_CLOB TEXT,
+    KAYIT_TARIHI TEXT NOT NULL,
+    SON_GIRIS_TARIHI TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EGA_OGRETMEN_OTURUMLAR (
+    OTURUM_TOKEN TEXT PRIMARY KEY,
+    OGRETMEN_ID TEXT NOT NULL,
+    OLUSTURULMA_TARIHI TEXT NOT NULL,
+    GECERLILIK_TARIHI TEXT NOT NULL,
+    AKTIF_MI INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS EGA_SINIFLAR (
+    SINIF_ID TEXT PRIMARY KEY,
+    OGRETMEN_ID TEXT NOT NULL,
+    AD TEXT NOT NULL,
+    ACIKLAMA TEXT,
+    SEVIYE TEXT,
+    KATILIM_KODU TEXT NOT NULL,
+    OLUSTURULMA_TARIHI TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EGA_SINIF_OGRENCILER (
+    SINIF_ID TEXT NOT NULL,
+    OGRENCI_ID TEXT NOT NULL,
+    EKLENME_TARIHI TEXT NOT NULL,
+    PRIMARY KEY (SINIF_ID, OGRENCI_ID)
+);
+CREATE TABLE IF NOT EXISTS EGA_ODEVLER (
+    ODEV_ID TEXT PRIMARY KEY,
+    OGRETMEN_ID TEXT NOT NULL,
+    BASLIK TEXT NOT NULL,
+    ACIKLAMA TEXT,
+    TUR TEXT NOT NULL,
+    DERS TEXT,
+    SURE_DK INTEGER DEFAULT 0,
+    SINIF_SEVIYESI TEXT,
+    SORULAR_JSON TEXT NOT NULL,
+    DURUM TEXT NOT NULL DEFAULT 'taslak',
+    OLUSTURULMA_TARIHI TEXT NOT NULL,
+    GUNCELLENME_TARIHI TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EGA_ODEV_ATAMALARI (
+    ATAMA_ID TEXT PRIMARY KEY,
+    ODEV_ID TEXT NOT NULL,
+    OGRENCI_ID TEXT NOT NULL,
+    SINIF_ID TEXT,
+    ATAMA_TARIHI TEXT NOT NULL,
+    DURUM TEXT NOT NULL DEFAULT 'atanmis',
+    GONDERIM_TARIHI TEXT,
+    CEVAPLAR_JSON TEXT,
+    DOGRU INTEGER,
+    YANLIS INTEGER,
+    BOS INTEGER,
+    PUAN REAL
+);
 DELETE FROM EGA_KULLANICILAR;
 DELETE FROM EGA_OTURUMLAR;
 DELETE FROM EGA_COZULEN_SORULAR;
@@ -183,6 +274,12 @@ DELETE FROM EGA_GUNLUK_AKTIVITE;
 DELETE FROM EGA_DENEME_SONUCLARI;
 DELETE FROM EGA_KULLANICI_ROZETLERI;
 DELETE FROM EGA_DOGRULAMA_KODLARI;
+DELETE FROM EGA_OGRETMENLER;
+DELETE FROM EGA_OGRETMEN_OTURUMLAR;
+DELETE FROM EGA_SINIFLAR;
+DELETE FROM EGA_SINIF_OGRENCILER;
+DELETE FROM EGA_ODEVLER;
+DELETE FROM EGA_ODEV_ATAMALARI;
 ");
 
             foreach (var k in _db.EgaKullanicilar)
@@ -213,6 +310,34 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
             foreach (var otp in _db.EgaDogrulamaKodlari)
             {
                 sb.AppendLine($"INSERT INTO EGA_DOGRULAMA_KODLARI VALUES ({SqlEsc(otp.Eposta)}, {SqlEsc(otp.Kod)}, {SqlEsc(otp.GecerlilikTarihi.ToString("O"))});");
+            }
+            foreach (var o in _db.EgaOgretmenler)
+            {
+                sb.AppendLine($"INSERT INTO EGA_OGRETMENLER VALUES ({SqlEsc(o.OgretmenId)}, {SqlEsc(o.Ad)}, {SqlEsc(o.Soyad)}, {SqlEsc(o.Eposta)}, {SqlEsc(o.ParolaHash)}, {SqlEsc(o.ParolaTuz)}, {SqlEsc(o.Brans)}, {SqlEsc(o.Okul)}, {SqlEsc(o.FotoClob)}, {SqlEsc(o.KayitTarihi)}, {SqlEsc(o.SonGirisTarihi)});");
+            }
+            foreach (var o in _db.EgaOgretmenOturumlar)
+            {
+                sb.AppendLine($"INSERT INTO EGA_OGRETMEN_OTURUMLAR VALUES ({SqlEsc(o.OturumToken)}, {SqlEsc(o.OgretmenId)}, {SqlEsc(o.OlusturulmaTarihi)}, {SqlEsc(o.GecerlilikTarihi)}, {(o.AktifMi ? 1 : 0)});");
+            }
+            foreach (var s in _db.EgaSiniflar)
+            {
+                sb.AppendLine($"INSERT INTO EGA_SINIFLAR VALUES ({SqlEsc(s.SinifId)}, {SqlEsc(s.OgretmenId)}, {SqlEsc(s.Ad)}, {SqlEsc(s.Aciklama)}, {SqlEsc(s.Seviye)}, {SqlEsc(s.KatilimKodu)}, {SqlEsc(s.OlusturulmaTarihi)});");
+            }
+            foreach (var u in _db.EgaSinifOgrenciler)
+            {
+                sb.AppendLine($"INSERT INTO EGA_SINIF_OGRENCILER VALUES ({SqlEsc(u.SinifId)}, {SqlEsc(u.OgrenciId)}, {SqlEsc(u.EklenmeTarihi)});");
+            }
+            foreach (var d in _db.EgaOdevler)
+            {
+                sb.AppendLine($"INSERT INTO EGA_ODEVLER VALUES ({SqlEsc(d.OdevId)}, {SqlEsc(d.OgretmenId)}, {SqlEsc(d.Baslik)}, {SqlEsc(d.Aciklama)}, {SqlEsc(d.Tur)}, {SqlEsc(d.Ders)}, {d.SureDk}, {SqlEsc(d.SinifSeviyesi)}, {SqlEsc(d.SorularJson)}, {SqlEsc(d.Durum)}, {SqlEsc(d.OlusturulmaTarihi)}, {SqlEsc(d.GuncellenmeTarihi)});");
+            }
+            foreach (var a in _db.EgaOdevAtamalari)
+            {
+                var dogru = a.Dogru.HasValue ? a.Dogru.Value.ToString() : "NULL";
+                var yanlis = a.Yanlis.HasValue ? a.Yanlis.Value.ToString() : "NULL";
+                var bos = a.Bos.HasValue ? a.Bos.Value.ToString() : "NULL";
+                var puan = a.Puan.HasValue ? a.Puan.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "NULL";
+                sb.AppendLine($"INSERT INTO EGA_ODEV_ATAMALARI VALUES ({SqlEsc(a.AtamaId)}, {SqlEsc(a.OdevId)}, {SqlEsc(a.OgrenciId)}, {SqlEsc(a.SinifId)}, {SqlEsc(a.AtamaTarihi)}, {SqlEsc(a.Durum)}, {SqlEsc(a.GonderimTarihi)}, {SqlEsc(a.CevaplarJson)}, {dogru}, {yanlis}, {bos}, {puan});");
             }
 
             sb.AppendLine("COMMIT;");
@@ -270,6 +395,8 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
 
     private bool SmtpEpostaGonder(string aliciEposta, string aliciAd, string kod)
     {
+        // RFC 2606'da ayrılmış ".test" alan adları (demo / test hesapları) için bildirim gönderilmez.
+        if (aliciEposta.Trim().ToLowerInvariant().EndsWith(".test")) return false;
         try
         {
             var smtpSec = _config.GetSection("SmtpSettings");
@@ -394,6 +521,13 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
 
         lock (_syncRoot)
         {
+            DepoyuTazele();
+            var kullaniciAdi = KullaniciAdiAl(eposta);
+            if (_db.EgaOgretmenler.Any(o => o.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase) || KullaniciAdiAl(o.Eposta) == kullaniciAdi))
+                return (false, "Bu e-posta veya kullanıcı adı bir öğretmen hesabına ait. Öğrenci kaydı için farklı bir e-posta adresi kullanın.", null, false);
+            if (_db.EgaKullanicilar.Any(k => !k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase) && KullaniciAdiAl(k.Eposta) == kullaniciAdi))
+                return (false, "Bu kullanıcı adı başka bir öğrenci hesabında kullanılıyor. Lütfen farklı bir e-posta adresi kullanın.", null, false);
+
             var mevcutKullanici = _db.EgaKullanicilar.FirstOrDefault(
                 k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
             );
@@ -473,6 +607,13 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
 
         lock (_syncRoot)
         {
+            DepoyuTazele();
+            var kullaniciAdi = KullaniciAdiAl(eposta);
+            if (_db.EgaOgretmenler.Any(o => o.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase) || KullaniciAdiAl(o.Eposta) == kullaniciAdi))
+                return (false, "Bu e-posta veya kullanıcı adı bir öğretmen hesabına ait. Öğrenci kaydı için farklı bir e-posta adresi kullanın.", null);
+            if (_db.EgaKullanicilar.Any(k => !k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase) && KullaniciAdiAl(k.Eposta) == kullaniciAdi))
+                return (false, "Bu kullanıcı adı başka bir öğrenci hesabında kullanılıyor. Lütfen farklı bir e-posta adresi kullanın.", null);
+
             var otpKayit = _db.EgaDogrulamaKodlari.FirstOrDefault(
                 x => x.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
             );
@@ -593,19 +734,27 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
         var eposta = (istek.Eposta ?? "").Trim().ToLowerInvariant();
         var parola = (istek.Parola ?? "").Trim();
 
+        if (string.IsNullOrWhiteSpace(eposta) || string.IsNullOrWhiteSpace(parola))
+            return (false, "Kullanıcı adı (veya e-posta) ve parola zorunludur.", null, null);
+
         lock (_syncRoot)
         {
+            DepoyuTazele();
             LogOracleSql(
-                "SELECT * FROM EGA_KULLANICILAR WHERE LOWER(EPOSTA) = :p_eposta;",
-                new { p_eposta = eposta }
+                "SELECT * FROM EGA_KULLANICILAR WHERE LOWER(EPOSTA) = :p_eposta OR LOWER(SUBSTR(EPOSTA, 1, INSTR(EPOSTA, '@') - 1)) = :p_kullanici_adi;",
+                new { p_eposta = eposta, p_kullanici_adi = eposta }
             );
 
-            var kullanici = _db.EgaKullanicilar.FirstOrDefault(
-                k => k.Eposta.Equals(eposta, StringComparison.OrdinalIgnoreCase)
-            );
+            // Kullanıcı adı (e-postanın @ öncesi) veya tam e-posta ile eşleşen öğrenci
+            var kullanici = _db.EgaKullanicilar.FirstOrDefault(k => GirisKimligiEslesir(k.Eposta, eposta));
 
             if (kullanici == null)
-                return (false, "Bu e-posta adresine ait kayıtlı öğrenci bulunamadı. Lütfen önce kayıt olun.", null, null);
+            {
+                var ogretmenHesabiMi = _db.EgaOgretmenler.Any(o => GirisKimligiEslesir(o.Eposta, eposta));
+                return (false, ogretmenHesabiMi
+                    ? "Böyle bir öğrenci yok. Bu bilgi bir öğretmen hesabına ait; lütfen Öğretmen Paneli girişini kullanın."
+                    : "Böyle bir öğrenci yok. Kullanıcı adınızı veya e-postanızı ve parolanızı kontrol edin ya da kayıt olun.", null, null);
+            }
 
             var girilenHash = ParolaHashle(kullanici.ParolaTuz, parola);
             if (!string.Equals(girilenHash, kullanici.ParolaHash, StringComparison.OrdinalIgnoreCase))
@@ -729,6 +878,7 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
     {
         lock (_syncRoot)
         {
+            DepoyuTazele();
             var eposta = (istek.Eposta ?? "").Trim().ToLowerInvariant();
             var kullanici = _db.EgaKullanicilar.FirstOrDefault(
                 k => k.KullaniciId == istek.KullaniciId ||
@@ -833,6 +983,7 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
     {
         lock (_syncRoot)
         {
+            DepoyuTazele();
             if (_db.EgaDenemeSonuclari.Any(d => d.DenemeSonucId == istek.Id))
                 return;
 
@@ -867,23 +1018,35 @@ DELETE FROM EGA_DOGRULAMA_KODLARI;
     {
         lock (_syncRoot)
         {
+            DepoyuTazele();
             var sonLoglar = File.Exists(_sqlLogPath)
                 ? File.ReadAllLines(_sqlLogPath).TakeLast(25).Reverse().ToArray()
                 : [];
 
+            var tablolar = new
+            {
+                EGA_KULLANICILAR = _db.EgaKullanicilar.Count,
+                EGA_OTURUMLAR = _db.EgaOturumlar.Count,
+                EGA_COZULEN_SORULAR = _db.EgaCozulenSorular.Count,
+                EGA_GUNLUK_AKTIVITE = _db.EgaGunlukAktivite.Count,
+                EGA_DENEME_SONUCLARI = _db.EgaDenemeSonuclari.Count,
+                EGA_KULLANICI_ROZETLERI = _db.EgaKullaniciRozetleri.Count,
+                EGA_DOGRULAMA_KODLARI = _db.EgaDogrulamaKodlari.Count,
+                EGA_OGRETMENLER = _db.EgaOgretmenler.Count,
+                EGA_OGRETMEN_OTURUMLAR = _db.EgaOgretmenOturumlar.Count,
+                EGA_SINIFLAR = _db.EgaSiniflar.Count,
+                EGA_SINIF_OGRENCILER = _db.EgaSinifOgrenciler.Count,
+                EGA_ODEVLER = _db.EgaOdevler.Count,
+                EGA_ODEV_ATAMALARI = _db.EgaOdevAtamalari.Count
+            };
+
             return new
             {
+                ok = true,
                 motor = _useExternalOracle ? "Oracle Database 23ai (External Server)" : "Oracle SQL Engine (EGA_ADMIN Embedded Relational Store)",
                 baglantiDizisi = _connectionString,
-                tablolar = new
-                {
-                    EGA_KULLANICILAR = _db.EgaKullanicilar.Count,
-                    EGA_OTURUMLAR = _db.EgaOturumlar.Count,
-                    EGA_COZULEN_SORULAR = _db.EgaCozulenSorular.Count,
-                    EGA_GUNLUK_AKTIVITE = _db.EgaGunlukAktivite.Count,
-                    EGA_DENEME_SONUCLARI = _db.EgaDenemeSonuclari.Count,
-                    EGA_KULLANICI_ROZETLERI = _db.EgaKullaniciRozetleri.Count
-                },
+                tablolar,
+                tabloIstatistikleri = tablolar,
                 kullanicilar = _db.EgaKullanicilar.Select(k => new
                 {
                     k.KullaniciId,

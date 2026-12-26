@@ -102,6 +102,88 @@ public sealed class EgaDogrulamaKoduRow
 }
 
 /// <summary>
+/// EGA_OGRETMENLER tablosu varlık modeli (öğretmen paneli hesapları — öğrencilerden tamamen ayrıdır).
+/// </summary>
+public sealed class EgaOgretmenRow
+{
+    public string OgretmenId { get; set; } = string.Empty;
+    public string Ad { get; set; } = string.Empty;
+    public string Soyad { get; set; } = string.Empty;
+    public string Eposta { get; set; } = string.Empty;
+    public string ParolaHash { get; set; } = string.Empty;
+    public string ParolaTuz { get; set; } = string.Empty;
+    public string Brans { get; set; } = string.Empty;
+    public string Okul { get; set; } = string.Empty;
+    public string? FotoClob { get; set; }
+    public string KayitTarihi { get; set; } = string.Empty;
+    public string SonGirisTarihi { get; set; } = string.Empty;
+}
+
+/// <summary>EGA_OGRETMEN_OTURUMLAR tablosu varlık modeli.</summary>
+public sealed class EgaOgretmenOturumRow
+{
+    public string OturumToken { get; set; } = string.Empty;
+    public string OgretmenId { get; set; } = string.Empty;
+    public string OlusturulmaTarihi { get; set; } = string.Empty;
+    public string GecerlilikTarihi { get; set; } = string.Empty;
+    public bool AktifMi { get; set; } = true;
+}
+
+/// <summary>EGA_SINIFLAR tablosu varlık modeli (sınıf / grup).</summary>
+public sealed class EgaSinifRow
+{
+    public string SinifId { get; set; } = string.Empty;
+    public string OgretmenId { get; set; } = string.Empty;
+    public string Ad { get; set; } = string.Empty;
+    public string Aciklama { get; set; } = string.Empty;
+    public string Seviye { get; set; } = string.Empty;
+    public string KatilimKodu { get; set; } = string.Empty;
+    public string OlusturulmaTarihi { get; set; } = string.Empty;
+}
+
+/// <summary>EGA_SINIF_OGRENCILER tablosu varlık modeli (sınıf üyelikleri).</summary>
+public sealed class EgaSinifOgrenciRow
+{
+    public string SinifId { get; set; } = string.Empty;
+    public string OgrenciId { get; set; } = string.Empty;
+    public string EklenmeTarihi { get; set; } = string.Empty;
+}
+
+/// <summary>EGA_ODEVLER tablosu varlık modeli (ödev / deneme / etkinlik / çalışma kağıdı).</summary>
+public sealed class EgaOdevRow
+{
+    public string OdevId { get; set; } = string.Empty;
+    public string OgretmenId { get; set; } = string.Empty;
+    public string Baslik { get; set; } = string.Empty;
+    public string Aciklama { get; set; } = string.Empty;
+    public string Tur { get; set; } = "odev";
+    public string Ders { get; set; } = string.Empty;
+    public int SureDk { get; set; }
+    public string SinifSeviyesi { get; set; } = string.Empty;
+    public string SorularJson { get; set; } = "[]";
+    public string Durum { get; set; } = "taslak";
+    public string OlusturulmaTarihi { get; set; } = string.Empty;
+    public string GuncellenmeTarihi { get; set; } = string.Empty;
+}
+
+/// <summary>EGA_ODEV_ATAMALARI tablosu varlık modeli (ödev atamaları ve öğrenci gönderimleri).</summary>
+public sealed class EgaOdevAtamaRow
+{
+    public string AtamaId { get; set; } = string.Empty;
+    public string OdevId { get; set; } = string.Empty;
+    public string OgrenciId { get; set; } = string.Empty;
+    public string? SinifId { get; set; }
+    public string AtamaTarihi { get; set; } = string.Empty;
+    public string Durum { get; set; } = "atanmis";
+    public string? GonderimTarihi { get; set; }
+    public string? CevaplarJson { get; set; }
+    public int? Dogru { get; set; }
+    public int? Yanlis { get; set; }
+    public int? Bos { get; set; }
+    public double? Puan { get; set; }
+}
+
+/// <summary>
 /// Tüm Oracle tablolarının yerel diskteki ilişkisel yansıması (Oracle sunucusu kapalıyken de 100% çalışır).
 /// </summary>
 public sealed class OracleRelationalStore
@@ -113,6 +195,12 @@ public sealed class OracleRelationalStore
     public List<EgaDenemeSonucRow> EgaDenemeSonuclari { get; set; } = [];
     public List<EgaKullaniciRozetRow> EgaKullaniciRozetleri { get; set; } = [];
     public List<EgaDogrulamaKoduRow> EgaDogrulamaKodlari { get; set; } = [];
+    public List<EgaOgretmenRow> EgaOgretmenler { get; set; } = [];
+    public List<EgaOgretmenOturumRow> EgaOgretmenOturumlar { get; set; } = [];
+    public List<EgaSinifRow> EgaSiniflar { get; set; } = [];
+    public List<EgaSinifOgrenciRow> EgaSinifOgrenciler { get; set; } = [];
+    public List<EgaOdevRow> EgaOdevler { get; set; } = [];
+    public List<EgaOdevAtamaRow> EgaOdevAtamalari { get; set; } = [];
 }
 
 // --- İSTEK / YANIT DTO MODELLERİ ---

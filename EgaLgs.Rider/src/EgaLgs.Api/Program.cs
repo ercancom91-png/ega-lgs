@@ -1,3 +1,4 @@
+using EgaLgs.Api;
 using EgaLgs.Api.Database;
 using EgaLgs.Api.Models;
 
@@ -62,9 +63,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Başlangıçta OracleSqlRepository ve 8 tabloyu (JSON + SQLite + SQL Log) anında hazırla
+// Başlangıçta OracleSqlRepository ve tüm tabloları (JSON + SQLite + SQL Log) anında hazırla
 var baslangicRepo = app.Services.GetRequiredService<OracleSqlRepository>();
-Console.WriteLine("[EGA ORACLE SQL] Veritabanı motoru ve 8 tablo başarıyla başlatıldı.");
+Console.WriteLine("[EGA ORACLE SQL] Veritabanı motoru ve 14 tablo başarıyla başlatıldı.");
 
 if (args.Contains("--self-test"))
 {
@@ -133,6 +134,187 @@ app.MapPost("/api/exams", (DenemeKayitIstekDto istek, OracleSqlRepository repo) 
     repo.DenemeSonucKaydet(istek);
     return Results.Ok(new { ok = true, mesaj = "Deneme sonucu EGA_DENEME_SONUCLARI tablosuna kaydedildi." });
 });
+
+// ============================================================================
+// ÖĞRETMEN PANELİ — /api/ogretmen/...
+// (Next.js app/api/ogretmen/** ile birebir aynı yollar, durum kodları ve JSON biçimleri)
+// ============================================================================
+
+app.MapPost("/api/ogretmen/giris", (OgretmenGirisIstekDto istek, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgretmenGirisYap(istek)));
+
+app.MapPost("/api/ogretmen/kayit", (OgretmenKayitIstekDto istek, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgretmenKayitOl(istek)));
+
+app.MapGet("/api/ogretmen/ben", (HttpRequest req, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgretmenBen(ApiYardimci.TokenAl(req))));
+
+app.MapDelete("/api/ogretmen/ben", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    repo.OgretmenCikisYap(ApiYardimci.TokenAl(req));
+    return Results.Json(new Dictionary<string, object?> { ["ok"] = true });
+});
+
+app.MapPost("/api/ogretmen/cikis", (HttpRequest req, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgretmenCikisYap(ApiYardimci.TokenAl(req))));
+
+app.MapGet("/api/ogretmen/ozet", (HttpRequest req, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgretmenOzet(ApiYardimci.TokenAl(req))));
+
+// --- ödevler ---
+
+app.MapGet("/api/ogretmen/odevler", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    var ogretmenId = oturum.Value.Ogretmen.OgretmenId;
+    var id = req.Query["id"].ToString();
+    if (!string.IsNullOrEmpty(id))
+    {
+        var odev = repo.OdevGetir(ogretmenId, id);
+        if (odev == null) return ApiYardimci.Hata("Ödev bulunamadı.", 404);
+        return Results.Json(new Dictionary<string, object?> { ["ok"] = true, ["odev"] = odev });
+    }
+    return Results.Json(new Dictionary<string, object?>
+    {
+        ["ok"] = true,
+        ["odevler"] = repo.OdevleriGetir(ogretmenId)
+    });
+});
+
+app.MapPost("/api/ogretmen/odevler", (HttpRequest req, OdevKayitIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.OdevKaydet(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+app.MapMethods("/api/ogretmen/odevler", new[] { "PATCH" }, (HttpRequest req, OdevDurumIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.OdevDurumGuncelle(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+app.MapDelete("/api/ogretmen/odevler", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    var id = req.Query["id"].ToString();
+    return ApiYardimci.Sonuc(repo.OdevSil(oturum.Value.Ogretmen.OgretmenId, id));
+});
+
+app.MapPost("/api/ogretmen/odevler/ata", (HttpRequest req, OdevAtaIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.OdevAta(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+app.MapGet("/api/ogretmen/odevler/sonuclar", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    var odevId = req.Query["odevId"].ToString();
+    var sonuclar = repo.OdevSonuclari(oturum.Value.Ogretmen.OgretmenId, odevId);
+    if (sonuclar == null) return ApiYardimci.Hata("Ödev bulunamadı.", 404);
+    return Results.Json(new Dictionary<string, object?> { ["ok"] = true, ["sonuclar"] = sonuclar });
+});
+
+// --- öğrenciler ---
+
+app.MapGet("/api/ogretmen/ogrenciler", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    var ogretmenId = oturum.Value.Ogretmen.OgretmenId;
+    var id = req.Query["id"].ToString();
+    if (!string.IsNullOrEmpty(id))
+        return ApiYardimci.Sonuc(repo.OgrenciDetayGetir(ogretmenId, id));
+    var sinifId = req.Query["sinifId"].ToString();
+    var q = req.Query["q"].ToString();
+    return Results.Json(new Dictionary<string, object?>
+    {
+        ["ok"] = true,
+        ["ogrenciler"] = repo.OgrencileriGetir(
+            ogretmenId,
+            string.IsNullOrEmpty(sinifId) ? null : sinifId,
+            string.IsNullOrEmpty(q) ? null : q)
+    });
+});
+
+// --- sınıflar / gruplar ---
+
+app.MapGet("/api/ogretmen/siniflar", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return Results.Json(new Dictionary<string, object?>
+    {
+        ["ok"] = true,
+        ["siniflar"] = repo.SiniflariGetir(oturum.Value.Ogretmen.OgretmenId)
+    });
+});
+
+app.MapPost("/api/ogretmen/siniflar", (HttpRequest req, SinifIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.SinifOlustur(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+app.MapMethods("/api/ogretmen/siniflar", new[] { "PATCH" }, (HttpRequest req, SinifIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.SinifGuncelle(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+app.MapDelete("/api/ogretmen/siniflar", (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    var id = req.Query["id"].ToString();
+    return ApiYardimci.Sonuc(repo.SinifSil(oturum.Value.Ogretmen.OgretmenId, id));
+});
+
+app.MapPost("/api/ogretmen/siniflar/uyeler", (HttpRequest req, SinifUyeIstekDto istek, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    return ApiYardimci.Sonuc(repo.SinifaOgrenciEkle(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+// DELETE gövdesi Minimal API'de otomatik bağlanamadığı için istek gövdesi elle okunur.
+app.MapDelete("/api/ogretmen/siniflar/uyeler", async (HttpRequest req, OracleSqlRepository repo) =>
+{
+    var oturum = repo.OgretmenOturumBul(ApiYardimci.TokenAl(req));
+    if (oturum == null) return ApiYardimci.Sonuc(IslemSonucu.Yetkisiz());
+    SinifUyeIstekDto? istek;
+    try
+    {
+        istek = await req.ReadFromJsonAsync<SinifUyeIstekDto>();
+    }
+    catch
+    {
+        return ApiYardimci.Hata("Öğrenci çıkarılamadı.", 500);
+    }
+    if (istek == null) return ApiYardimci.Hata("Öğrenci çıkarılamadı.", 500);
+    return ApiYardimci.Sonuc(repo.SiniftanOgrenciCikar(oturum.Value.Ogretmen.OgretmenId, istek));
+});
+
+// ============================================================================
+// ÖĞRENCİ ÖDEVLERİ + SINIF KATILIMI — /api/ogrenci/...
+// ============================================================================
+
+app.MapGet("/api/ogrenci/odevler", (HttpRequest req, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgrenciOdevleri(ApiYardimci.TokenAl(req))));
+
+app.MapPost("/api/ogrenci/odevler/gonder", (HttpRequest req, OdevGonderIstekDto istek, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgrenciOdevGonder(ApiYardimci.TokenAl(req), istek)));
+
+app.MapPost("/api/ogrenci/sinif/katil", (HttpRequest req, SinifaKatilIstekDto istek, OracleSqlRepository repo) =>
+    ApiYardimci.Sonuc(repo.OgrenciSinifaKatil(ApiYardimci.TokenAl(req), istek.Kod)));
 
 // Canlı Oracle SQL Veritabanı Konsolu (/api/oracle-console)
 app.MapGet("/api/oracle-console", (OracleSqlRepository repo) =>

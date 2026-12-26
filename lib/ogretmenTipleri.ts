@@ -104,6 +104,37 @@ export function yeniKimlik(onek: string): string {
   );
 }
 
+/* ----------------------------- boşluk doldurma yardımcıları ----------------------------- */
+
+/** Soru metnindeki boşluk işaretler: ____ , _____, ...... , ... , … */
+const BOSLUK_ISENLERI_RE = /_{2,}|={2,}|(?:\.{2,})|\u2026/g;
+
+/** Metin düz metne çevrilmiş hâlinde kaç boşluk işareti var? */
+export function metinIçindeBoslukIsareti(metin: string): number {
+  return metin.split(BOSLUK_ISENLERI_RE).length - 1;
+}
+
+/** Metin düz metne çevrilmiş hâlinde boşluk işaretlerinin dizisi. */
+export function boslukIsaretTokenlari(metin: string): string[] {
+  return metin.split(BOSLUK_ISENLERI_RE).filter((p) => p !== "");
+}
+
+/**
+ * Boşluk doldurma sorusunda soru metni ve boşluk tanımları aynı sıraya
+ * eşlenir: metindeki her boşluk işareti, sırayla bir Bosluk kaydına karşılık
+ * gelir. Bu sayede cevaplar (cevap dizisi) kelime/konum sırasıyla doğru
+ * boşluklara atanır.
+ */
+export function bosluklarMetneUyar(
+  mevcut: Bosluk[] | undefined,
+  metinHtml: string
+): Bosluk[] {
+  const sayi = metinIçindeBoslukIsareti(htmlDuzMetin(metinHtml || ""));
+  const eski = mevcut || [];
+  if (eski.length >= sayi) return eski.slice(0, sayi);
+  return Array.from({ length: sayi }, (_, i) => eski[i] ?? { id: yeniKimlik("b"), cevaplar: "" });
+}
+
 export function bosSoru(tip: OdevSoruTipi = "coktan_secmeli"): OdevSoru {
   const temel: OdevSoru = {
     id: yeniKimlik("s"),
@@ -315,6 +346,10 @@ export function soruDogrula(soru: OdevSoru, sira: number): string | null {
     case "bosluk_doldurma": {
       const bosluklar = soru.bosluklar || [];
       if (bosluklar.length < 1) return `${etiket}: en az 1 boşluk tanımla.`;
+      const sayiMetin = metinIçindeBoslukIsareti(htmlDuzMetin(soru.metinHtml || ""));
+      if (sayiMetin !== bosluklar.length) {
+        return `${etiket}: soru metnindeki boşluk işaretleri ile boşluk tanımları uyuşmuyor.`;
+      }
       if (bosluklar.some((b) => kabulListesi(b.cevaplar).length === 0)) {
         return `${etiket}: her boşluk için en az 1 kabul edilen cevap yaz.`;
       }

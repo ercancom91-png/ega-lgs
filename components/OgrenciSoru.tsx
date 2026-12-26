@@ -100,7 +100,11 @@ export default function OgrenciSoru({ soru, sira, cevap, onCevap }: OgrenciSoruP
         return <p className="odev-bos-not">Bu soruda boşluk tanımlanmamış.</p>;
       }
       return (
-        <div className="odev-bosluk-liste">
+        <>
+          <p className="small muted" style={{ marginBottom: 10 }}>
+            Soru metnindeki boşluk işaretlerine sırayla cevap yaz.
+          </p>
+          <div className="odev-bosluk-liste">
           {Array.from({ length: sayi }).map((_, i) => (
             <div key={i} className="odev-bosluk-satir">
               <span className="odev-bosluk-no">{i + 1}</span>
@@ -119,7 +123,8 @@ export default function OgrenciSoru({ soru, sira, cevap, onCevap }: OgrenciSoruP
               />
             </div>
           ))}
-        </div>
+          </div>
+        </>
       );
     }
 

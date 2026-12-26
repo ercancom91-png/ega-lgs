@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import {
   HARF_DIZISI,
-  SORU_TIPI_ACIKLAMALARI,
   SORU_TIPI_ETIKETLERI,
   bosSoru,
+  bosluklarMetneUyar,
   htmlDuzMetin,
   type OdevSoru,
   type OdevSoruTipi,
@@ -46,7 +46,18 @@ export default function SoruDuzenleyici({
   const [gorselHata, setGorselHata] = useState<string | null>(null);
   const [silOnay, setSilOnay] = useState(false);
 
-  const guncelle = (parca: Partial<OdevSoru>) => onDegis({ ...soru, ...parca });
+  const guncelle = (parca: Partial<OdevSoru>) => {
+    // Boşluk doldurma sorusunda soru metni değişince boşluk
+    // tanımları metindeki işaretlerle aynı sıraya eşlenir.
+    if (parca.metinHtml !== undefined && soru.tip === "bosluk_doldurma") {
+      return onDegis({
+        ...soru,
+        ...parca,
+        bosluklar: bosluklarMetneUyar(parca.bosluklar ?? soru.bosluklar, parca.metinHtml),
+      });
+    }
+    return onDegis({ ...soru, ...parca });
+  };
 
   const tipDegistir = (yeniTip: OdevSoruTipi) => {
     if (yeniTip === soru.tip) return;
@@ -83,18 +94,9 @@ export default function SoruDuzenleyici({
   };
 
   /* ---------------- boşluk doldurma ---------------- */
-  const bosluklar = soru.bosluklar || [];
+  const bosluklar = bosluklarMetneUyar(soru.bosluklar, soru.metinHtml);
   const boslukDegistir = (id: string, cevaplar: string) => {
     guncelle({ bosluklar: bosluklar.map((b) => (b.id === id ? { ...b, cevaplar } : b)) });
-  };
-  const boslukEkle = () => {
-    if (bosluklar.length >= 12) return;
-    const yeni = { id: `b-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, cevaplar: "" };
-    guncelle({ bosluklar: [...bosluklar, yeni] });
-  };
-  const boslukSil = (id: string) => {
-    if (bosluklar.length <= 1) return;
-    guncelle({ bosluklar: bosluklar.filter((b) => b.id !== id) });
   };
 
   /* ---------------- eşleştirme ---------------- */
@@ -247,35 +249,13 @@ export default function SoruDuzenleyici({
                   aria-label={`${i + 1}. boşluk için kabul edilen cevaplar`}
                   onChange={(e) => boslukDegistir(b.id, e.target.value)}
                 />
-                {bosluklar.length > 1 && (
-                  <button
-                    type="button"
-                    className="builder-sil-btn"
-                    onClick={() => boslukSil(b.id)}
-                    title="Boşluğu sil"
-                    aria-label={`${i + 1}. boşluğu sil`}
-                  >
-                    ✕
-                  </button>
-                )}
               </div>
             ))}
           </div>
-          <div className="row wrap" style={{ gap: 10, marginTop: 10 }}>
-            <button
-              type="button"
-              className="btn btn-sm ghost"
-              onClick={boslukEkle}
-              disabled={bosluklar.length >= 12}
-            >
-              + Boşluk ekle ({bosluklar.length}/12)
-            </button>
-            <span className="small muted">
-              Aynı boşluk için birden fazla kabul edilen cevabı virgülle ayır. Büyük/küçük
-              harf ve fazla boşluk farkı önemsenmez. Soru metninde boşlukları “………” ile
-              gösterebilirsin.
-            </span>
-          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>
+            Soru metnindeki “____” işaretleri sırayla boşlukları oluşturur; her
+            boşluğun kabul edilen cevabını yukarıdaki satırlara yaz.
+          </p>
         </>
       );
     }
@@ -476,9 +456,6 @@ export default function SoruDuzenleyici({
                     </button>
                   ))}
                 </div>
-                <p className="small muted" style={{ marginTop: 8 }}>
-                  {SORU_TIPI_ACIKLAMALARI[soru.tip]}
-                </p>
               </div>
 
               <div className="builder-bolum">

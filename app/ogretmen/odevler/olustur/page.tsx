@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SoruDuzenleyici from "@/components/SoruDuzenleyici";
+import HavuzSecimModal from "@/components/HavuzSecimModal";
 import { ogretmenIstek } from "@/lib/ogretmenApi";
+import { HAVUZ } from "@/lib/soruHavuzu";
+import { rastgeleHavuzSorum, secHavuzSorum, havuzSorumlarOdevSoru } from "@/lib/havuzIsleme";
 import {
   DERS_LISTESI,
   HARF_DIZISI,
   ODEV_TURLERI,
-  SORU_TIPI_ACIKLAMALARI,
   SORU_TIPI_ETIKETLERI,
   bosSoru,
   soruDogrula,
@@ -97,6 +99,9 @@ export default function OdevOlusturSayfasi() {
   const [sinifSeviyesi, setSinifSeviyesi] = useState("");
   const [sorular, setSorular] = useState<OdevSoru[]>([]);
   const [acikId, setAcikId] = useState<string | null>(null);
+  const [havuzSecimAcik, setHavuzSecimAcik] = useState(false);
+  const [havuzSecild, setHavuzSecild] = useState<string[]>([]);
+  const [havuzAdet, setHavuzAdet] = useState(5);
 
   const [duzenlenenId, setDuzenlenenId] = useState<string | null>(null);
   const [duzenlenenDurum, setDuzenlenenDurum] = useState<OdevDurumu | null>(null);
@@ -303,6 +308,37 @@ export default function OdevOlusturSayfasi() {
       [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
       return kopya;
     });
+  };
+
+  /* ---------------- soru havuzundan ekle ---------------- */
+  const havuzSorumEkle = (secenekler: string[]) => {
+    const sec = secHavuzSorum(HAVUZ, secenekler);
+    const yeni = havuzSorumlarOdevSoru(sec);
+    if (yeni.length === 0) {
+      setGenelHata(
+        "Seçilen havuz soruları çalışma (çoktan seçmeli) formatında değil."
+      );
+      return;
+    }
+    setSorular((eski) => [...eski, ...yeni]);
+    setAcikId(yeni[yeni.length - 1].id);
+    setHavuzSecild([]);
+    window.setTimeout(() => {
+      document
+        .getElementById(`soru-${yeni[yeni.length - 1].id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+
+  const havuzRastgele = () => {
+    const sec = rastgeleHavuzSorum(HAVUZ, havuzAdet);
+    havuzSorumEkle(sec.map((h) => h.id));
+  };
+
+  const havuzSecToggle = (id: string) => {
+    setHavuzSecild((eski) =>
+      eski.includes(id) ? eski.filter((x) => x !== id) : [...eski, id]
+    );
   };
 
   /* ---------------- kaydetme ---------------- */
@@ -564,6 +600,44 @@ export default function OdevOlusturSayfasi() {
         </div>
       </section>
 
+      {/* ---------------- Soru havuzundan ---------------- */}
+      <div className="panel panel-pad builder-bos" style={{ marginBottom: 22 }}>
+        <b>Soru havuzundan</b>
+        <p>Havuzdaki sorular rastgele seçilip ya da listeden seçilir.</p>
+        <div className="row wrap" style={{ gap: 10 }}>
+          <label className="small muted" htmlFor="havuz-adet">
+            Adet
+          </label>
+          <input
+            id="havuz-adet"
+            type="number"
+            min={1}
+            max={50}
+            value={havuzAdet}
+            onChange={(e) =>
+              setHavuzAdet(
+                Math.max(1, Math.min(50, Number(e.target.value) || 1))
+              )
+            }
+            style={{ width: 64 }}
+          />
+          <button type="button" className="btn btn-primary btn-sm" onClick={havuzRastgele}>
+            🎲 Rastgele {havuzAdet} soru
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => setHavuzSecimAcik(true)}>
+            ☑ Seç
+          </button>
+        </div>
+      </div>
+      {havuzSecimAcik && (
+        <HavuzSecimModal
+          sec={havuzSecild}
+          onToggle={havuzSecToggle}
+          onEkle={() => havuzSorumEkle(havuzSecild)}
+          onKapat={() => setHavuzSecimAcik(false)}
+        />
+      )}
+
       {/* ---------------- Sorular ---------------- */}
       <section style={{ marginBottom: 22 }}>
         <div className="between wrap" style={{ marginBottom: 14 }}>
@@ -722,7 +796,6 @@ export default function OdevOlusturSayfasi() {
                     {k.ikon}
                   </span>
                   <b>{SORU_TIPI_ETIKETLERI[k.tip]}</b>
-                  <span>{SORU_TIPI_ACIKLAMALARI[k.tip]}</span>
                   <em>+ Bu şablonla soru ekle</em>
                 </button>
               ))}

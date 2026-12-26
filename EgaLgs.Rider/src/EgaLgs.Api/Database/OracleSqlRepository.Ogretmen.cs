@@ -268,6 +268,12 @@ public sealed partial class OracleSqlRepository
         }
     }
 
+    private static int BoslukIsaretSayisi(string metin)
+    {
+        if (string.IsNullOrEmpty(metin)) return 0;
+        return Regex.Matches(metin, @"_{2,}|={2,}|(?:\.{2,})|…").Count;
+    }
+
     private static string? SoruDogrula(OdevSoruDto? soru, int sira)
     {
         var etiket = $"Soru {sira}";
@@ -291,6 +297,8 @@ public sealed partial class OracleSqlRepository
             {
                 var bosluklar = soru.Bosluklar ?? new();
                 if (bosluklar.Count < 1) return $"{etiket}: en az 1 boşluk tanımla.";
+                if (BoslukIsaretSayisi(kok) != bosluklar.Count)
+                    return $"{etiket}: soru metnindeki boşluk işaretleri ile boşluk tanımları uyuşmuyor.";
                 if (bosluklar.Any(b => KabulListesi(b.Cevaplar).Count == 0))
                     return $"{etiket}: her boşluk için en az 1 kabul edilen cevap yaz.";
                 return null;

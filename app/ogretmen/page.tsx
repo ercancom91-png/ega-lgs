@@ -58,7 +58,8 @@ export default function OgretmenGenelBakis() {
   const [veri, setVeri] = useState<OzetYanit | null>(null);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState<string | null>(null);
-  const [analizTur, setAnalizTur] = useState<"ozet" | "oneriler">("ozet");
+  type AnalizTur = "ozet" | "oneriler" | "odev" | "eksikKonular";
+  const [analizTur, setAnalizTur] = useState<AnalizTur>("ozet");
 
   const yukle = useCallback(async () => {
     setYukleniyor(true);
@@ -85,6 +86,9 @@ export default function OgretmenGenelBakis() {
   const enDusukOgrenci = ogrenciler.length
     ? ogrenciler.reduce((m, o) => (o.basariYuzde < m.basariYuzde ? o : m))
     : null;
+  const dusukOgrenciler = ogrenciler
+    ? [...ogrenciler].sort((a, b) => a.basariYuzde - b.basariYuzde).slice(0, 6)
+    : [];
 
   return (
     <div className="ogt-sayfa">
@@ -157,7 +161,7 @@ export default function OgretmenGenelBakis() {
         <div className="between wrap" style={{ marginBottom: 14, gap: 12 }}>
           <div>
             <p className="eyebrow">ANALİZ SEÇENEK</p>
-            <h2 className="ogt-panel-baslik">Özet ya da öneriler</h2>
+            <h2 className="ogt-panel-baslik">Özet · Öneriler · Ödevler · Eksik Konular</h2>
           </div>
           <div className="row wrap" style={{ gap: 8 }}>
             <button
@@ -173,6 +177,20 @@ export default function OgretmenGenelBakis() {
               onClick={() => setAnalizTur("oneriler")}
             >
               Öneriler
+            </button>
+            <button
+              type="button"
+              className={`chip ${analizTur === "odev" ? "on" : ""}`}
+              onClick={() => setAnalizTur("odev")}
+            >
+              Ödevler
+            </button>
+            <button
+              type="button"
+              className={`chip ${analizTur === "eksikKonular" ? "on" : ""}`}
+              onClick={() => setAnalizTur("eksikKonular")}
+            >
+              Eksik Konular
             </button>
           </div>
         </div>
@@ -200,7 +218,7 @@ export default function OgretmenGenelBakis() {
               Öne çıkan öğrenci: <b>{ogrenciler.length ? `${ogrenciler[0].ad} ${ogrenciler[0].soyad}` : "—"}</b>
             </li>
           </ul>
-        ) : (
+        ) : analizTur === "oneriler" ? (
           <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
             <li>
               Gönderim tamamlanması:{" "}
@@ -226,6 +244,31 @@ export default function OgretmenGenelBakis() {
                 {enDusukOgrenci.ad} {enDusukOgrenci.soyad})
               </li>
             ) : null}
+          </ul>
+        ) : analizTur === "odev" ? (
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
+            {gonderimler.length === 0 ? (
+              <li>Henüz öğrenciye atılmış ödev yok.</li>
+            ) : (
+              gonderimler.map((g) => (
+                <li key={g.atamaId}>
+                  <b>{g.ogrenciAd}</b> — {g.odevBaslik} ({ODEV_TURLERI[g.odevTur] || "Ödev"}) ·{" "}
+                  {g.puan} puan ({g.dogru}D · {g.yanlis}Y · {g.bos}B)
+                </li>
+              ))
+            )}
+          </ul>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
+            {dusukOgrenciler.length === 0 ? (
+              <li>Analiz için yeterli veri yok.</li>
+            ) : (
+              dusukOgrenciler.map((o) => (
+                <li key={o.id}>
+                  <b>{o.ad} {o.soyad}</b> — en düşük başarı %{o.basariYuzde}
+                </li>
+              ))
+            )}
           </ul>
         )}
       </div>

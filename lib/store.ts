@@ -6,6 +6,7 @@ import {
   KullaniciOturumu,
   supabaseCikisYap,
   supabaseGirisYap,
+  supabaseHesapSil,
   supabaseKayitOl,
   supabaseVeriSenkronizeEt,
 } from "./supabase";
@@ -398,13 +399,14 @@ export async function kilidiAc(kod: string): Promise<boolean> {
   return true;
 }
 
-export function hesapSil() {
+export async function hesapSil() {
   try {
     window.localStorage.removeItem(ANAHTAR);
   } catch {
     /* erişim engelli ortam */
   }
-  void supabaseCikisYap();
+  await supabaseHesapSil();
+  await supabaseCikisYap();
   oturumuKilitle();
   onbellek = { ...BOS, profil: { ...BOS.profil } };
   yayinla();

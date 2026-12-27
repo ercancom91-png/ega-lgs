@@ -13,7 +13,7 @@ import {
   sifreKaldir,
   useVeri,
 } from "@/lib/store";
-import { aktifOturumAl, supabaseParolaGuncelle } from "@/lib/supabase";
+import {supabaseHesapGuncelle, aktifOturumAl, supabaseParolaGuncelle} from "@/lib/supabase";
 import { oracleDurumAl } from "@/lib/oracle";
 import { gunlukSoz } from "@/lib/motivasyon";
 import { ROZETLER, aktifRozetler } from "@/lib/rozetler";
@@ -96,7 +96,16 @@ export default function Profil() {
   };
 
   /* ---------- kimlik bilgilerini kaydet ---------- */
-  const kimlikKaydet = () => {
+  const kimlikKaydet = async () => {
+    const sonuc = await supabaseHesapGuncelle({
+      ad: ad.trim(),
+      soyad: soyad.trim(),
+      eposta: eposta.trim(),
+    });
+    if (!sonuc.ok) {
+      sifreBilgi("hata", sonuc.mesaj);
+      return;
+    }
     profilGuncelle({
       ad: ad.trim() || "Öğrenci",
       soyad: soyad.trim(),
@@ -169,13 +178,18 @@ export default function Profil() {
   };
 
   /* ---------- hesabı sil / çıkış ---------- */
-  const [silOnayi, setSilOnayi] = useState(false);
+  const [silIstekar, setSilIstekar] = useState(false);
+  const [silOnayi, setSilOnayi] = useState("");
+  const [tab, setTab] = useState<"ayarlar" | "gizlilik">("ayarlar");
   const hesabiSil = () => {
-    if (!silOnayi) {
-      setSilOnayi(true);
+    setSilIstekar(true);
+  };
+
+  const onayliHesapSil = async () => {
+    if (silOnayi.trim() !== "HESABIMI SİL") {
       return;
     }
-    hesapSil();
+    await hesapSil();
     window.location.reload();
   };
 
@@ -645,20 +659,43 @@ export default function Profil() {
 
       <div className="divider" />
 
-      {/* --- 5. KİMLİK, E-POSTA & PAROLA AYARLARI (Rozetlerin Altında) --- */}
-      <div className="panel panel-pad" id="ayarlar">
-        <div className="between wrap" style={{ marginBottom: 18, gap: 12 }}>
-          <div>
-            <p className="eyebrow">HESAP & KİMLİK BİLGİLERİ</p>
-            <p className="small muted" style={{ marginTop: 8, maxWidth: "62ch" }}>
-              İsim, soyisim, e-posta ve parola ayarların burada yer alır. Bilgilerin
-              Supabase ve Oracle veritabanı katmanıyla senkronize edilir.
-            </p>
-          </div>
-          {kaydedildi && <span className="pill green">Bilgiler kaydedildi ✓</span>}
+      {/* --- AYARLAR / GİZLİK SEKMELERİ --- */}
+      <div className="profil-sol-kapsam">
+        <div className="profil-sol-tabler" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "ayarlar"}
+            className={`profil-sol-tab ${tab === "ayarlar" ? "on" : ""}`}
+            onClick={() => setTab("ayarlar")}
+          >
+            Ayarlar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "gizlilik"}
+            className={`profil-sol-tab ${tab === "gizlilik" ? "on" : ""}`}
+            onClick={() => setTab("gizlilik")}
+          >
+            Gizlilik
+          </button>
         </div>
 
-        <div className="kimlik-form-grid">
+        <div className="profil-sol-panel">
+          {tab === "ayarlar" ? (
+            <>
+              <div className="between wrap" style={{ marginBottom: 18, gap: 12 }}>
+                <div>
+                  <p className="eyebrow">HESAP &amp; KİMLİK BİLGİLERİ</p>
+                  <p className="small muted" style={{ marginTop: 8, maxWidth: "62ch" }}>
+                    İsim, soyisim ve e-posta adresini buradan değiştirebilirsin.
+                  </p>
+                </div>
+                {kaydedildi && <span className="pill green">Bilgiler kaydedildi ✓</span>}
+              </div>
+
+                      <div className="kimlik-form-grid">
           <div className="form-alan">
             <label className="small muted" htmlFor="profil-ad">
               İsim
@@ -702,7 +739,66 @@ export default function Profil() {
           </div>
         </div>
 
-        {/* --- parola & uygulama kilidi --- */}
+              <div className="divider" style={{ margin: "26px 0" }} />
+              <div>
+                <p
+                  className="eyebrow"
+                  style={{
+                    background: "transparent",
+                    color: "var(--red)",
+                    borderColor: "transparent",
+                    boxShadow: "none",
+                    padding: 0,
+                    height: "auto",
+                    minHeight: 0,
+                  }}
+                >
+                  ÇIKIS YAP &amp; HESABINI SİL
+                </p>
+                <p className="small muted" style={{ marginTop: 8, maxWidth: "56ch", lineHeight: 1.7 }}>
+                  Çıkış yap ile oturumu kapat. Hesap silmek istersen aşağıdaki butona
+                  bas, sonra aşağıdaki metni yaz: HESABIMI SİL
+                </p>
+                <div className="row wrap" style={{ marginTop: 20 }}>
+                  <button className="btn" onClick={oturumKapat}>
+                    Çıkış Yap
+                  </button>
+                  {!silIstekar ? (
+                    <button className="btn btn-red" onClick={hesabiSil}>
+                      Hesabımı sil
+                    </button>
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        placeholder="HESABIMI SİL yaz"
+                        value={silOnayi}
+                        onChange={(e) => setSilOnayi(e.target.value)}
+                        style={{ flex: 1, minWidth: 220 }}
+                      />
+                      <button className="btn" onClick={() => setSilIstekar(false)}>
+                        Vazgeç
+                      </button>
+                      <button
+                        className="btn btn-red"
+                        disabled={silOnayi.trim() !== "HESABIMI SİL"}
+                        onClick={onayliHesapSil}
+                      >
+                        Eminim, hesabımı sil
+                      </button>
+                    </>
+                  )}
+                </div>
+                {silIstekar && (
+                  <p className="small muted" style={{ marginTop: 8 }}>
+                    Hesabı silmek için aşağıdaki metni yaz: <b>HESABIMI SİL</b>
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+                      {/* --- parola & uygulama kilidi --- */}
         <div className="divider" style={{ margin: "26px 0" }} />
         <div className="between wrap" style={{ marginBottom: 14, gap: 12 }}>
           <div>
@@ -794,8 +890,7 @@ export default function Profil() {
             </div>
           </>
         )}
-
-        {sifreMsg && (
+                      {sifreMsg && (
           <p
             className="small"
             style={{
@@ -806,46 +901,11 @@ export default function Profil() {
             {sifreMsg.yazi}
           </p>
         )}
-
-        {/* --- tehlikeli bölge --- */}
-        <div className="divider" style={{ margin: "26px 0" }} />
-        <div>
-          <p
-            className="eyebrow"
-            style={{
-              background: "transparent",
-              color: "var(--red)",
-              borderColor: "transparent",
-              boxShadow: "none",
-              padding: 0,
-              height: "auto",
-              minHeight: 0,
-            }}
-          >
-            TEHLİKELİ BÖLGE
-          </p>
-          <p className="small muted" style={{ marginTop: 8, maxWidth: "56ch", lineHeight: 1.7 }}>
-            Adın, hedeflerin, soru geçmişin, denemelerin, rozetlerin ve parola
-            ayarların bu cihazdan kalıcı olarak silinir. Geri yükleme yoktur.
-          </p>
-          <div className="row wrap" style={{ marginTop: 20 }}>
-            {silOnayi ? (
-              <>
-                <button className="btn" onClick={() => setSilOnayi(false)}>
-                  Vazgeç
-                </button>
-                <button className="btn btn-red" onClick={hesabiSil}>
-                  Eminim, hesabımı sil
-                </button>
-              </>
-            ) : (
-              <button className="btn btn-red" onClick={hesabiSil}>
-                Hesabımı sil
-              </button>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </div>
+
     </>
   );
 }

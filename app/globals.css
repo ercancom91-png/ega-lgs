@@ -3862,3 +3862,56 @@ button.odev-soru-no.cevapli.aktif { outline: 2px solid var(--acc-3); outline-off
 
 
 
+
+/* --- Profil sayfası: soldaki Ayarlar / Gizlilik sekmeleri --- */
+.profil-sol-kapsam {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) 1fr;
+  gap: 26px;
+  align-items: start;
+  padding: 26px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-hard);
+  margin-bottom: 26px;
+}
+.profil-sol-tabler {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profil-sol-tab {
+  padding: 12px 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  background: var(--panel-2);
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.profil-sol-tab:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.profil-sol-tab.on {
+  background: var(--acc);
+  color: var(--acc-ink);
+  border-color: var(--acc);
+}
+.profil-sol-panel {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .profil-sol-kapsam {
+    grid-template-columns: 1fr;
+  }
+  .profil-sol-tabler {
+    flex-direction: row;
+  }
+  .profil-sol-tab {
+    flex: 1;
+  }
+}

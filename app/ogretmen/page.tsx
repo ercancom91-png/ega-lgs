@@ -58,6 +58,7 @@ export default function OgretmenGenelBakis() {
   const [veri, setVeri] = useState<OzetYanit | null>(null);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState<string | null>(null);
+  const [analizTur, setAnalizTur] = useState<"ozet" | "oneriler">("ozet");
 
   const yukle = useCallback(async () => {
     setYukleniyor(true);
@@ -81,6 +82,9 @@ export default function OgretmenGenelBakis() {
   const siniflar = veri?.siniflar || [];
   const gonderimler = veri?.sonGonderimler || [];
   const ogrenciler = veri?.enIyiOgrenciler || [];
+  const enDusukOgrenci = ogrenciler.length
+    ? ogrenciler.reduce((m, o) => (o.basariYuzde < m.basariYuzde ? o : m))
+    : null;
 
   return (
     <div className="ogt-sayfa">
@@ -146,6 +150,84 @@ export default function OgretmenGenelBakis() {
             Tamamlanma {say ? `· ${say.tamamlananSayisi}/${say.atamaSayisi} gönderim` : ""}
           </div>
         </div>
+      </div>
+
+      {/* ANALİZ SEÇENEK: öğretmenin istemesine göre özet veya öneriler */}
+      <div className="panel panel-pad" style={{ marginBottom: 22 }}>
+        <div className="between wrap" style={{ marginBottom: 14, gap: 12 }}>
+          <div>
+            <p className="eyebrow">ANALİZ SEÇENEK</p>
+            <h2 className="ogt-panel-baslik">Özet ya da öneriler</h2>
+          </div>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className={`chip ${analizTur === "ozet" ? "on" : ""}`}
+              onClick={() => setAnalizTur("ozet")}
+            >
+              Özet
+            </button>
+            <button
+              type="button"
+              className={`chip ${analizTur === "oneriler" ? "on" : ""}`}
+              onClick={() => setAnalizTur("oneriler")}
+            >
+              Öneriler
+            </button>
+          </div>
+        </div>
+        {analizTur === "ozet" ? (
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
+            <li>Toplam öğrenci: <b>{say?.ogrenciSayisi ?? 0}</b></li>
+            <li>Toplam sınıf / grup: <b>{say?.sinifSayisi ?? 0}</b></li>
+            <li>
+              Ödev &amp; sınav: <b>{say?.odevSayisi ?? 0}</b>
+              {say ? ` · ${say.yayindaSayisi} yayında` : ""}
+            </li>
+            <li>
+              Gönderim: <b>{say?.tamamlananSayisi ?? 0}/{say?.atamaSayisi ?? 0}</b>
+            </li>
+            <li>
+              Tamamlanma:{" "}
+              {say && say.atamaSayisi > 0
+                ? `%${say.tamamlanmaYuzde}`
+                : "—"}
+            </li>
+            <li>
+              Son gönderilen ödev: <b>{gonderimler.length}</b>
+            </li>
+            <li>
+              Öne çıkan öğrenci: <b>{ogrenciler.length ? `${ogrenciler[0].ad} ${ogrenciler[0].soyad}` : "—"}</b>
+            </li>
+          </ul>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
+            <li>
+              Gönderim tamamlanması:{" "}
+              {say && say.atamaSayisi > 0
+                ? `%${say.tamamlanmaYuzde} (${say.tamamlananSayisi}/${say.atamaSayisi})`
+                : "Henüz gönderim yok."}
+            </li>
+            <li>
+              Eksik gönderim sayısı:{" "}
+              {say ? Math.max(0, (say.atamaSayisi ?? 0) - (say.tamamlananSayisi ?? 0)) : 0}
+            </li>
+            <li>Sınıf / grup sayısı: <b>{say?.sinifSayisi ?? 0}</b></li>
+            <li>
+              Atanmamış ödev:{" "}
+              {say && say.odevSayisi > say.yayindaSayisi
+                ? Math.max(0, (say.odevSayisi ?? 0) - (say.yayindaSayisi ?? 0))
+                : 0}
+            </li>
+            {enDusukOgrenci ? (
+              <li>
+                En düşük başarı:{" "}
+                <b>%{enDusukOgrenci.basariYuzde}</b> (
+                {enDusukOgrenci.ad} {enDusukOgrenci.soyad})
+              </li>
+            ) : null}
+          </ul>
+        )}
       </div>
 
       <div className="grid ogt-iki-col" style={{ marginBottom: 22 }}>

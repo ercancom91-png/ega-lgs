@@ -8,6 +8,8 @@ import { aktifRozetler } from "@/lib/rozetler";
 import { BANK, kaynakSayilari } from "@/lib/questions";
 import { CIKMIS_YILLAR } from "@/lib/exams";
 import { modalAc } from "@/lib/modal";
+import { aktifOturumAl, OTURUM_OLAY } from "@/lib/supabase";
+import OgrenciOdevPanel from "@/components/OgrenciOdevPanel";
 
 const SLAYTLAR = [
   {
@@ -56,6 +58,13 @@ export default function AnaSayfa() {
   const [ad, setAd] = useState(veri.profil.ad);
   const [kuruldu, setKuruldu] = useState(false);
   const [slayt, setSlayt] = useState(0);
+  const [oturum, setOturum] = useState(() => aktifOturumAl());
+
+  useEffect(() => {
+    const dinle = () => setOturum(aktifOturumAl());
+    window.addEventListener(OTURUM_OLAY, dinle);
+    return () => window.removeEventListener(OTURUM_OLAY, dinle);
+  }, []);
 
   useEffect(() => {
     const t = setInterval(
@@ -175,6 +184,8 @@ export default function AnaSayfa() {
         </span>
       </div>
 
+      {oturum ? (
+      <>
       <div className="grid g-4">
         <div className="kpi">
           <div className="v">{BANK.length}</div>
@@ -266,6 +277,53 @@ export default function AnaSayfa() {
           )}
         </div>
       </div>
+
+      {/* ÖĞRENCİ TAKİBİ / ÖDEVLERİM / PERFORMANS ANALİZİ (sadece üye öğrenciler için) */}
+      <div className="grid g-3" style={{ marginTop: 22 }}>
+        <div className="panel panel-pad">
+          <p className="eyebrow">ÖĞRENCİ TAKİBİ</p>
+          <p className="small muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
+            Günlük serin, bugün çözülen soru sayısı ve rozet sayını buradan izle.
+          </p>
+          <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
+            <span className="chip red">🔥 {veri.uzunluk} günlük seri</span>
+            <span className="chip blue">Bugün {ozet.bugunCozulen} soru</span>
+            <span className="chip green">{kazanilan.size} rozet</span>
+            <span className="chip">🎯 %{ilerleme} hedefe ulaşım</span>
+          </div>
+        </div>
+
+        <div className="panel panel-pad">
+          <OgrenciOdevPanel />
+        </div>
+
+        <div className="panel panel-pad">
+          <p className="eyebrow">PERFORMANS ANALİZİ</p>
+          <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+            <div className="between wrap">
+              <span className="small muted">Toplam çözülen soru</span>
+              <b>{ozet.toplamSoru}</b>
+            </div>
+            <div className="between wrap">
+              <span className="small muted">Doğruluk</span>
+              <b>%{ozet.dogruYuzde}</b>
+            </div>
+            <div className="between wrap">
+              <span className="small muted">Net</span>
+              <b>{ozet.net}</b>
+            </div>
+            <div className="between wrap">
+              <span className="small muted">En iyi deneme puanı</span>
+              <b>{ozet.enIyiPuan || "—"}</b>
+            </div>
+          </div>
+          <Link href="/istatistik/" className="btn btn-sm" style={{ marginTop: 14 }}>
+            Detaylı analiz sayfasına git →
+          </Link>
+        </div>
+      </div>
+      </>
+      ) : null}
     </div>
   );
 }

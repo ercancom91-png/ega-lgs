@@ -514,3 +514,58 @@ export async function supabaseVeriSenkronizeEt(veri: Veri): Promise<void> {
     });
   }
 }
+
+/** Hesabın kimlik bilgilerini (ad, soyad, e-posta) günceller. */
+export async function supabaseHesapGuncelle(bilgi: {
+  ad: string;
+  soyad: string;
+  eposta: string;
+}): Promise<{ ok: boolean; mesaj: string }> {
+  const hesaplar = yerelHesaplariOku();
+  const aktif = aktifOturumAl();
+  const eskiEposta = (
+    (aktif?.eposta || Object.keys(hesaplar)[0] || "")
+  ).trim().toLowerCase();
+  const hesap = hesaplar[eskiEposta];
+  if (!hesap) {
+    return { ok: false, mesaj: "Hesap bulunamadı." };
+  }
+
+  const eposta = bilgi.eposta.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta)) {
+    return { ok: false, mesaj: "Geçerli bir e-posta adresi girin." };
+  }
+  if (hesaplar[eposta] && hesaplar[eposta].id !== hesap.id) {
+    return { ok: false, mesaj: "Bu e-posta adresi zaten kayıtlı." };
+  }
+
+  const ad = bilgi.ad.trim() || hesap.ad;
+  const soyad = bilgi.soyad.trim() || hesap.soyad;
+  delete hesaplar[eskiEposta];
+  hesap.ad = ad;
+  hesap.soyad = soyad;
+  hesap.eposta = eposta;
+  hesaplar[eposta] = hesap;
+  yerelHesaplariYaz(hesaplar);
+
+  if (aktif) {
+    aktifOturumYaz({
+      ...aktif,
+      ad,
+      soyad,
+      eposta,
+    });
+  }
+  return { ok: true, mesaj: "Hesabınız güncellendi." };
+}
+
+/** Hesabı (kayıt + oturum) siler. */
+export async function supabaseHesapSil(): Promise<void> {
+  const hesaplar = yerelHesaplariOku();
+  const aktif = aktifOturumAl();
+  if (aktif?.eposta) {
+    delete hesaplar[aktif.eposta.trim().toLowerCase()];
+  }
+  yerelHesaplariYaz(hesaplar);
+  aktifOturumYaz(null);
+}

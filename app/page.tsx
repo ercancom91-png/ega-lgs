@@ -8,8 +8,6 @@ import { aktifRozetler } from "@/lib/rozetler";
 import { BANK, kaynakSayilari } from "@/lib/questions";
 import { CIKMIS_YILLAR } from "@/lib/exams";
 import { modalAc } from "@/lib/modal";
-import { aktifOturumAl } from "@/lib/supabase";
-import { ogretmenOturumAl, type OgretmenOturumu } from "@/lib/ogretmenApi";
 
 const SLAYTLAR = [
   {
@@ -58,15 +56,6 @@ export default function AnaSayfa() {
   const [ad, setAd] = useState(veri.profil.ad);
   const [kuruldu, setKuruldu] = useState(false);
   const [slayt, setSlayt] = useState(0);
-  const [oturumVar, setOturumVar] = useState(false);
-  const [ogretmenOturum, setOgretmenOturum] = useState<OgretmenOturumu | null>(
-    null
-  );
-
-  useEffect(() => {
-    setOturumVar(Boolean(aktifOturumAl()));
-    setOgretmenOturum(ogretmenOturumAl());
-  }, []);
 
   useEffect(() => {
     const t = setInterval(
@@ -173,54 +162,18 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      {/* İlk açılışta login paneli: iki giriş (X tarzı) */}
-      {!oturumVar && !ogretmenOturum && (
-        <section className="eg-login-secim">
-          <div className="eyebrow">GİRİŞ PANELİ</div>
-          <h2 className="h-sec">İki giriş seç, sonra devam et</h2>
-          <p className="lead" style={{ marginTop: 8 }}>
-            Öğrenci girişi ile denemeleri, ödevleri ve hedeflerini yönet;
-            öğretmen girişi ile sınıflar, öğrenci takibi ve sınavlar
-            oluştur.
-          </p>
-          <div className="eg-login-kartlar">
-            <Link
-              href="/giris/?rol=ogrenci"
-              className="eg-login-kart on"
-              aria-label="Öğrenci Girişi"
-            >
-              <span className="eg-login-ico" aria-hidden="true">
-                🎓
-              </span>
-              <b>Öğrenci Girişi</b>
-              <em>Denemeleri çöz, ödevlerini takip et</em>
-            </Link>
-            <Link
-              href="/ogretmen/giris/"
-              className="eg-login-kart"
-              aria-label="Öğretmen Girişi"
-            >
-              <span className="eg-login-ico" aria-hidden="true">
-                🧑‍🏫
-              </span>
-              <b>Öğretmen Girişi</b>
-              <em>Sınıflar ve öğrencileri yönet</em>
-            </Link>
-          </div>
-          <div className="eg-kayan yaz" aria-hidden="true">
-            <span>
-              EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 ·
-              ÖĞRETMEN PANELİ · KATILIM KODLARI · ÖDEV VE SINAV YÖNETİMİ ·
-              BULUT HESAP VE ORACLE VERİTABANI SENKRONİZASYONU ·
-            </span>
-            <span aria-hidden="true">
-              EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 ·
-              ÖĞRETMEN PANELİ · KATILIM KODLARI · ÖDEV VE SINAV YÖNETİMİ ·
-              BULUT HESAP VE ORACLE VERİTABANI SENKRONİZASYONU ·
-            </span>
-          </div>
-        </section>
-      )}
+      <div className="eg-kayan yaz" aria-hidden="true">
+        <span>
+          EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 ·
+          ÖĞRETMEN PANELİ · KATILIM KODLARI · ÖDEV VE SINAV YÖNETİMİ ·
+          BULUT HESAP VE ORACLE VERİTABANI SENKRONİZASYONU ·
+        </span>
+        <span aria-hidden="true">
+          EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 ·
+          ÖĞRETMEN PANELİ · KATILIM KODLARI · ÖDEV VE SINAV YÖNETİMİ ·
+          BULUT HESAP VE ORACLE VERİTABANI SENKRONİZASYONU ·
+        </span>
+      </div>
 
       <div className="grid g-4">
         <div className="kpi">

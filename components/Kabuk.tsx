@@ -17,6 +17,11 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
     return <main className="ogt-main">{children}</main>;
   }
 
+  // Giriş ekranı menü barı olmayan, tam ekran ayrı sayfa olarak açılır.
+  if (yol.startsWith("/giris")) {
+    return <main className="giris-sayfa">{children}</main>;
+  }
+
   return (
     <>
       <Nav />

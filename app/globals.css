@@ -1061,6 +1061,28 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
    GİRİŞ YAP & KAYIT OL EKRANI (SUPABASE AUTH + ORACLE DB)
    ========================================================================== */
 
+/* Menü barsız, tam ekran ayrı giriş sayfası */
+.giris-sayfa {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 40px var(--yan, 24px);
+}
+.giris-sayfa .auth-layout {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  grid-template-columns: 0.8fr 1fr;
+  align-items: stretch;
+}
+.auth-geri-panel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 520px;
+  padding: 24px 8px;
+}
+
 .auth-layout {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -1211,85 +1233,6 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
   }
 }
 
-.eg-login-secim {
-  margin-top: 34px;
-  animation: eg-login-giris 0.5s ease both;
-  padding: 26px 24px 18px;
-  background: var(--panel-2);
-  border: 1px solid var(--line-2);
-  position: relative;
-  overflow: hidden;
-}
-.eg-login-kartlar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 20px;
-}
-.eg-login-kart {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 20px 18px 18px;
-  text-align: left;
-  background: var(--panel-2);
-  color: var(--text);
-  border: 2px solid var(--line-2);
-  text-decoration: none;
-  transition: transform 0.14s, border-color 0.14s, background 0.14s,
-    box-shadow 0.14s;
-}
-.eg-login-kart:hover {
-  border-color: var(--acc);
-  background: var(--panel-3);
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 rgba(255, 212, 0, 0.28);
-}
-.eg-login-kart:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
-}
-.eg-login-kart.on {
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-color: var(--acc);
-  box-shadow: 5px 5px 0 rgba(255, 212, 0, 0.3);
-}
-.eg-login-ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 6px;
-  font-size: 23px;
-  line-height: 1;
-  background: var(--bg);
-  border: 1px solid var(--line);
-}
-.eg-login-kart.on .eg-login-ico {
-  background: var(--acc-ink);
-  border-color: var(--acc-ink);
-}
-.eg-login-kart b {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-.eg-login-kart em {
-  font-style: normal;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.eg-login-kart.on em {
-  color: rgba(8, 8, 10, 0.72);
-  font-weight: 600;
-}
 .eg-kayan {
   margin-top: 20px;
   overflow: hidden;
@@ -1308,27 +1251,12 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
   display: inline-block;
   padding-right: 60px;
 }
-@keyframes eg-login-giris {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes eg-kayan {
   from {
     transform: translateX(0);
   }
   to {
     transform: translateX(-50%);
-  }
-}
-@media (max-width: 520px) {
-  .eg-login-kartlar {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1436,8 +1364,17 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
 }
 
 @media (max-width: 920px) {
+  .giris-sayfa {
+    padding: 20px 14px 40px;
+    align-items: flex-start;
+  }
+  .giris-sayfa .auth-layout,
   .auth-layout {
     grid-template-columns: 1fr;
+  }
+  .auth-geri-panel {
+    min-height: auto;
+    padding: 0 0 8px;
   }
   .nav-links,
   .nav-hide-sm {
@@ -1508,41 +1445,6 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
   .modal {
     padding: 20px 16px;
   }
-}
-
-/* --- Misafir (Salt Görüntüleme) Uyarı Şeridi --- */
-.misafir-serit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 8px var(--yan, 24px);
-  background: var(--acc-wash);
-  border-top: 1px solid var(--acc);
-  font-size: 12.5px;
-  color: var(--text);
-}
-.misafir-serit strong {
-  color: var(--acc);
-}
-.misafir-serit-btn {
-  display: inline-flex; align-items: center;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 800;
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--line-2);
-}
-.misafir-serit-btn:hover {
-  border-color: var(--acc);
-  color: var(--acc);
-}
-.misafir-serit-btn.vurgu {
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-color: var(--acc);
 }
 
 /* --- Profil İkonu Açılır Menüsü (Profil & Çıkış Yap) --- */

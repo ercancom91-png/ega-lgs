@@ -1,6 +1,6 @@
 /** Uygulama genelinde açılan modalları yöneten olay otobüsü.
- *  Nav bileşeni bu olayı dinler; giriş/kayıt işlemleri modal yerine /giris/ sayfasına
- *  yönlendirilir, yalnızca rastgele soru ve deneme üretme modalları açılır. */
+ *  Nav bileşeni bu olayı dinler; rastgele soru ve deneme üretme modalları
+ *  oturum açılmadan da doğrudan açılır. */
 
 export type ModalTur = "rastgele" | "uret";
 

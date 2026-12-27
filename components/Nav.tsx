@@ -57,99 +57,17 @@ export default function Nav() {
       ? veri.profil.ad
       : "Profil";
 
-  // Giriş / kayıt işlemleri modal penceresi yerine giriş sayfasına yönlendirilir
-  const girisSayfasinaGit = (mod?: "giris" | "kayit") => {
-    router.push(mod === "kayit" ? `${GIRIS_YOLU}?mod=kayit` : GIRIS_YOLU);
-  };
-
   useEffect(() => {
     const dinle = (e: Event) => {
       const ev = e as CustomEvent<ModalDetay | ModalTur>;
       const det =
         typeof ev.detail === "string" ? { tur: ev.detail } : ev.detail;
       if (!det) return;
-      if (!aktifOturumAl()) {
-        girisSayfasinaGit("giris");
-        return;
-      }
       setModal(det.tur);
     };
     window.addEventListener(MODAL_OLAY, dinle);
     return () => window.removeEventListener(MODAL_OLAY, dinle);
-  }, [router]);
-
-  /**
-   * Misafir (kayıt olmamış / giriş yapmamış) kullanıcı koruma katmanı:
-   * Kullanıcı yalnızca mevcut sayfayı görüntüleyebilir; herhangi bir içeriğe,
-   * derse, konuya, teste, denemeye veya ayarlara tıkladığında giriş sayfasına
-   * yönlendirilir (modal pencere açılmaz).
-   */
-  useEffect(() => {
-    const yakala = (e: MouseEvent) => {
-      if (aktifOturumAl()) return;
-      if (document.querySelector(".modal-bg")) return;
-
-      const yolSuAn = window.location.pathname;
-      if (yolSuAn.startsWith("/giris") || yolSuAn.startsWith("/ogretmen/giris")) {
-        return;
-      }
-
-      const hedef = e.target as HTMLElement | null;
-      if (!hedef) return;
-
-      if (
-        hedef.closest(".giris-modal-kapsam") ||
-        hedef.closest(".auth-form-kutu") ||
-        hedef.closest(".nav-burger") ||
-        hedef.closest(".misafir-serit")
-      ) {
-        return;
-      }
-
-      if (hedef.closest(".slider-arrow") || hedef.closest(".slider-nav")) {
-        return;
-      }
-
-      const aksiyonElemani = hedef.closest(
-        "button, a, input, select, .ders-card, .konu-card, .tile, .opt, .hedef-chip, .hedef-step"
-      ) as HTMLElement | null;
-
-      if (!aksiyonElemani) return;
-
-      if (aksiyonElemani.tagName === "A") {
-        const href = aksiyonElemani.getAttribute("href") || "";
-        if (href.startsWith("/giris") || href.startsWith("/ogretmen/giris")) {
-          return;
-        }
-        const saltGoruntulemeRotalari = new Set([
-          "/",
-          "/dersler",
-          "/dersler/",
-          "/banka",
-          "/banka/",
-          "/meb",
-          "/meb/",
-          "/denemeler",
-          "/denemeler/",
-          "/istatistik",
-          "/istatistik/",
-        ]);
-        const ustMenuLinkiMi = Boolean(
-          aksiyonElemani.closest(".brand, .nav-links, .nav-mobil-links")
-        );
-        if (ustMenuLinkiMi && saltGoruntulemeRotalari.has(href)) {
-          return;
-        }
-      }
-
-      e.preventDefault();
-      e.stopPropagation();
-      girisSayfasinaGit("giris");
-    };
-
-    document.addEventListener("click", yakala, true);
-    return () => document.removeEventListener("click", yakala, true);
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     setMobilAcik(false);
@@ -157,10 +75,6 @@ export default function Nav() {
   }, [yol]);
 
   const modalOnAc = (tur: ModalTur) => {
-    if (!aktifOturumAl() && (tur === "rastgele" || tur === "uret")) {
-      girisSayfasinaGit("giris");
-      return;
-    }
     setModal(tur);
   };
 
@@ -217,10 +131,10 @@ export default function Nav() {
               Deneme Başlat
             </Link>
 
-            {/* Giriş yapılmamışsa Profil sekmesi gizlenir, yalnızca Giriş / Kayıt bağlantısı görünür */}
+            {/* Giriş yapılmamışsa Profil sekmesi gizlenir, yalnızca Giriş Yap bağlantısı görünür */}
             {kuruldu && !oturumVar && (
               <Link href={GIRIS_YOLU} className="nav-btn">
-                🔐 Giriş / Kayıt
+                🔐 Giriş Yap
               </Link>
             )}
 
@@ -296,27 +210,6 @@ export default function Nav() {
           </div>
         </div>
 
-        {/* Misafir (Sadece Görüntüleme) Uyarı Şeridi */}
-        {kuruldu && !oturumVar && (
-          <div className="misafir-serit">
-            <span>
-              👁️ <strong>Sadece Görüntüleme Modu:</strong> İçeriklere erişmek,
-              soru ve deneme çözmek için giriş yapmalısınız.
-            </span>
-            <div className="row" style={{ gap: 8 }}>
-              <Link href={GIRIS_YOLU} className="misafir-serit-btn">
-                Giriş Yap
-              </Link>
-              <Link
-                href={`${GIRIS_YOLU}?mod=kayit`}
-                className="misafir-serit-btn vurgu"
-              >
-                Ücretsiz Kayıt Ol →
-              </Link>
-            </div>
-          </div>
-        )}
-
         {/* Mobil ve Tablet Açılır Menü */}
         {mobilAcik && (
           <div className="nav-mobil">
@@ -375,7 +268,7 @@ export default function Nav() {
                   style={{ textAlign: "left", color: "var(--acc)" }}
                   onClick={() => setMobilAcik(false)}
                 >
-                  🔐 Giriş Yap / Kayıt Ol
+                  🔐 Giriş Yap
                 </Link>
               )}
             </div>

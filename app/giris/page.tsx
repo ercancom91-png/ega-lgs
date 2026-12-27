@@ -11,8 +11,7 @@ import {
   kullaniciKayitOl,
   useVeri,
 } from "@/lib/store";
-import { aktifOturumAl, supabaseYapilandirildiMi } from "@/lib/supabase";
-import { oracleDurumAl } from "@/lib/oracle";
+import { aktifOturumAl } from "@/lib/supabase";
 import {
   ogretmenCikisIstek,
   ogretmenGirisIstek,
@@ -196,121 +195,14 @@ export default function GirisSayfasi() {
     setTimeout(() => router.push("/profil/"), 600);
   };
 
-  const oracle = oracleDurumAl();
-  const supaBagli = supabaseYapilandirildiMi();
-
   return (
-    <section style={{ padding: "32px 0 40px" }}>
+    <section className="giris-sayfa">
       <div className="auth-layout">
-        {/* SOL BİLGİ PANELİ */}
-        <div className="auth-hero panel panel-pad">
-          <p className="eyebrow">
-            {rol === "ogretmen"
-              ? "EGA · EĞİTİMCİLER İÇİN ÖĞRETMEN PANELİ"
-              : "EGA · ÖĞRENCİ HESABI & VERİTABANI"}
-          </p>
-          <h1 className="h-sec" style={{ margin: "14px 0 12px" }}>
-            {rol === "ogretmen"
-              ? "Sınıfını Yönet, Ödevini Oluştur, Öğrencini Takip Et"
-              : "LGS Hazırlıkta Tüm İlerlemen Güvende"}
-          </h1>
-          <p className="lead" style={{ fontSize: 15.5 }}>
-            {rol === "ogretmen" ? (
-              <>
-                EGA Öğretmen Paneli; sınıf ve grup oluşturma, öğrenci takibi,
-                ödev / etkinlik / deneme sınavı hazırlama ve zengin soru
-                editörünü tek ekranda toplar.
-              </>
-            ) : (
-              <>
-                Hesabını oluşturarak çözdüğün çıkmış LGS denemelerini, konu
-                testlerini, hedef puanını ve rozetlerini{" "}
-                <strong>Oracle SQL Veritabanı</strong> altyapısıyla senkronize
-                et.
-              </>
-            )}
-          </p>
-
-          <div className="auth-ozellik-liste">
-            {rol === "ogretmen" ? (
-              <>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">👥</span>
-                  <div>
-                    <b>Öğrenci Takibi</b>
-                    <p className="small muted">
-                      Sınıflarındaki her öğrencinin çözdüğü soru, doğru–yanlış,
-                      net, deneme puanı ve ödev tamamlama durumunu tek tabloda
-                      gör.
-                    </p>
-                  </div>
-                </div>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">🏫</span>
-                  <div>
-                    <b>Sınıflar & Gruplar</b>
-                    <p className="small muted">
-                      Katılım koduyla anında grup kur; öğrenciler kodu girerek
-                      sınıfa katılsın ya da e-posta ile ekle.
-                    </p>
-                  </div>
-                </div>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">✍️</span>
-                  <div>
-                    <b>Zengin Soru Oluşturucu</b>
-                    <p className="small muted">
-                      Çoktan seçmeli, doğru–yanlış, boşluk doldurma, eşleştirme
-                      ve kısa cevap; yazı tipi, madde listesi, tablo ve görsel
-                      desteğiyle.
-                    </p>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">✉️</span>
-                  <div>
-                    <b>E-posta Doğrulama Kodu ile Güvenli Üyelik</b>
-                    <p className="small muted">
-                      Kayıt sırasında e-posta adresine gönderilen 6 haneli
-                      doğrulama kodu ile hesabın güvence altına alınır.
-                    </p>
-                  </div>
-                </div>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">🗄️</span>
-                  <div>
-                    <b>Oracle SQL Veritabanı</b>
-                    <p className="small muted">
-                      Deneme sonuçların, netlerin ve soru istatistiklerin
-                      kurumsal veritabanı şemasıyla saklanır.
-                    </p>
-                  </div>
-                </div>
-                <div className="auth-ozellik">
-                  <span className="auth-ico">🎯</span>
-                  <div>
-                    <b>Kişiselleştirilmiş Hedef & Profil Fotoğrafı</b>
-                    <p className="small muted">
-                      Profil fotoğrafını yükle, Profil sekmesinden hedef LGS
-                      puanını belirle ve gelişimini anlık izle.
-                    </p>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="auth-db-durum">
-            <span className="pill green">
-              ● Doğrulama Servisi {supaBagli ? "Bulut" : "Aktif"}
-            </span>
-            <span className="pill blue">
-              ● Oracle SQL ({oracle.toplamKayit} senkron işlem)
-            </span>
-          </div>
+        {/* SOL PANEL: Yalnızca ana sayfaya dönüş */}
+        <div className="auth-geri-panel">
+          <Link href="/" className="btn btn-ghost btn-lg">
+            Keşfetmeye devam et
+          </Link>
         </div>
 
         {/* SAĞ FORM PANELİ */}

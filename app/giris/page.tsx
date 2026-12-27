@@ -197,15 +197,15 @@ export default function GirisSayfasi() {
 
   return (
     <section className="giris-sayfa">
-      <div className="auth-layout">
-        {/* SOL PANEL: Yalnızca ana sayfaya dönüş */}
-        <div className="auth-geri-panel">
-          <Link href="/" className="btn btn-ghost btn-lg">
-            Keşfetmeye devam et
-          </Link>
-        </div>
+      {/* SOL ÜST: Sarı okla ana sayfaya dönüş */}
+      <Link href="/" className="giris-donus-btn">
+        <span className="giris-donus-ok" aria-hidden="true">
+          ←
+        </span>
+        <span>Keşfetmeye devam et</span>
+      </Link>
 
-        {/* SAĞ FORM PANELİ */}
+      <div className="giris-form-sar">
         <div className="auth-form-kutu panel panel-pad">
           {/* İKİ GİRİŞ: Öğrenci / Öğretmen rol seçimi (X tarzı) */}
           <div

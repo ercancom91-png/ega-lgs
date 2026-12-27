@@ -1,17 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import Nav from "./Nav";
 import KilitPerdesi from "./KilitPerdesi";
+import GirisKayitModal from "./GirisKayitModal";
+import { aktifOturumAl } from "@/lib/supabase";
 
 /**
  * Öğrenci sayfaları ana gezinme çubuğu + alt bilgi ile,
  * öğretmen paneli (/ogretmen/...) ise kendi kabuğuyla (app/ogretmen/layout.tsx)
- * görüntülenir. Böylece öğretmen paneli öğrenci misafir kilidinden etkilenmez.
+ * görüntülenir. Giriş sayfası menü barsız ayrı ekrandır.
+ * Oturum açılmadan ders / soru / test / deneme rotalarına doğrudan gidilirse
+ * içerik gösterilmez, üyelik isteyen modal açılır.
  */
 export default function Kabuk({ children }: { children: React.ReactNode }) {
   const yol = usePathname() || "/";
+  const router = useRouter();
+  const [hazir, setHazir] = useState(false);
+  const [kilitli, setKilitli] = useState(false);
+
+  useEffect(() => {
+    setKilitli(
+      !aktifOturumAl() && yol !== "/" && !yol.startsWith("/giris")
+    );
+    setHazir(true);
+  }, [yol]);
 
   if (yol.startsWith("/ogretmen")) {
     return <main className="ogt-main">{children}</main>;
@@ -19,7 +34,31 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
 
   // Giriş ekranı menü barı olmayan, tam ekran ayrı sayfa olarak açılır.
   if (yol.startsWith("/giris")) {
-    return <main className="giris-sayfa">{children}</main>;
+    return <main>{children}</main>;
+  }
+
+  if (!hazir) {
+    return (
+      <>
+        <Nav />
+        <main className="shell" style={{ minHeight: "70vh" }} />
+      </>
+    );
+  }
+
+  if (kilitli) {
+    return (
+      <>
+        <Nav />
+        <main className="shell" style={{ minHeight: "70vh" }} />
+        <GirisKayitModal
+          kapat={() => router.push("/")}
+          basarili={() => {
+            window.location.reload();
+          }}
+        />
+      </>
+    );
   }
 
   return (

@@ -237,11 +237,11 @@ export default function GirisKayitModal({
           }}
         >
           <div style={{ fontWeight: 800, fontSize: 15, color: "var(--acc)" }}>
-            🔒 İçeriğe Erişmek İçin Giriş Yapın veya Kayıt Olun
+            🔒 Üyelik Gerekli
           </div>
           <p className="small" style={{ marginTop: 4, color: "var(--text)" }}>
             {uyari ||
-              "Kayıt olmayan kullanıcılar yalnızca sayfaları görüntüleyebilir. Soru çözmek, denemelere katılmak ve hedeflerinizi kaydetmek için lütfen giriş yapın veya ücretsiz kayıt olun."}
+              "Dersler, sorular, testler ve denemeleri görüntülemek ve çözmek için üye olman gerekir. Giriş yap veya ücretsiz kayıt ol."}
           </p>
         </div>
 

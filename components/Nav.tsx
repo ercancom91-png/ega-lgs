@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { MODAL_OLAY, ModalDetay, ModalTur } from "@/lib/modal";
 import { kullaniciCikisYap, useVeri } from "@/lib/store";
 import { aktifOturumAl } from "@/lib/supabase";
 import RastgeleModal from "./RastgeleModal";
 import DenemeUretModal from "./DenemeUretModal";
+import GirisKayitModal from "./GirisKayitModal";
 
 const GIRIS_YOLU = "/giris/";
 
@@ -22,6 +22,7 @@ export default function Nav() {
   const yol = usePathname();
   const router = useRouter();
   const [modal, setModal] = useState<ModalTur | null>(null);
+  const [uyelikHedef, setUyelikHedef] = useState<string | undefined>(undefined);
   const [mobilAcik, setMobilAcik] = useState(false);
   const [profilMenuAcik, setProfilMenuAcik] = useState(false);
   const profilMenuRef = useRef<HTMLDivElement | null>(null);
@@ -57,16 +58,89 @@ export default function Nav() {
       ? veri.profil.ad
       : "Profil";
 
+  const uyelikModaliniAc = (hedef?: string) => {
+    if (aktifOturumAl()) return;
+    setUyelikHedef(hedef);
+    setMobilAcik(false);
+    setModal("uyelik");
+  };
+
   useEffect(() => {
     const dinle = (e: Event) => {
       const ev = e as CustomEvent<ModalDetay | ModalTur>;
       const det =
         typeof ev.detail === "string" ? { tur: ev.detail } : ev.detail;
       if (!det) return;
+      if (det.tur === "uyelik") {
+        if (aktifOturumAl()) return;
+        setUyelikHedef(det.hedef);
+        setModal("uyelik");
+        return;
+      }
+      if (!aktifOturumAl()) {
+        setUyelikHedef(undefined);
+        setModal("uyelik");
+        return;
+      }
       setModal(det.tur);
     };
     window.addEventListener(MODAL_OLAY, dinle);
     return () => window.removeEventListener(MODAL_OLAY, dinle);
+  }, []);
+
+  /**
+   * Oturum açılmadan ders, soru, test ve denemelere basıldığında sayfaya
+   * yönlendirmek yerine üyelik isteyen modal penceresi açılır.
+   */
+  useEffect(() => {
+    const yakala = (e: MouseEvent) => {
+      if (aktifOturumAl()) return;
+      if (document.querySelector(".modal-bg")) return;
+
+      const hedef = e.target as HTMLElement | null;
+      if (!hedef) return;
+
+      if (
+        hedef.closest(".nav-burger") ||
+        hedef.closest(".slider-arrow") ||
+        hedef.closest(".slider-nav")
+      ) {
+        return;
+      }
+
+      const aksiyonElemani = hedef.closest(
+        "button, a, input, select, .ders-card, .konu-card, .tile, .opt, .hedef-chip, .hedef-step"
+      ) as HTMLElement | null;
+
+      if (!aksiyonElemani) return;
+      if (aksiyonElemani.tagName === "INPUT" || aksiyonElemani.tagName === "SELECT") {
+        return;
+      }
+
+      if (aksiyonElemani.tagName === "A") {
+        const href = aksiyonElemani.getAttribute("href") || "";
+        if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+          return;
+        }
+        const yolTemiz = href.replace(/^\/ega-lgs/, "") || "/";
+        const serbestRotalar = ["/", "/giris", "/ogretmen/giris", "/ogretmen"];
+        const serbestMi = serbestRotalar.some(
+          (r) => yolTemiz === r || yolTemiz.startsWith(r + "/")
+        );
+        if (serbestMi) return;
+        e.preventDefault();
+        e.stopPropagation();
+        uyelikModaliniAc(yolTemiz);
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+      uyelikModaliniAc();
+    };
+
+    document.addEventListener("click", yakala, true);
+    return () => document.removeEventListener("click", yakala, true);
   }, []);
 
   useEffect(() => {
@@ -75,6 +149,10 @@ export default function Nav() {
   }, [yol]);
 
   const modalOnAc = (tur: ModalTur) => {
+    if (!aktifOturumAl() && tur !== "uyelik") {
+      uyelikModaliniAc();
+      return;
+    }
     setModal(tur);
   };
 
@@ -296,6 +374,18 @@ export default function Nav() {
         )}
       </nav>
 
+      {modal === "uyelik" && (
+        <GirisKayitModal
+          kapat={() => setModal(null)}
+          basarili={() => {
+            if (uyelikHedef && uyelikHedef !== "/") {
+              router.push(uyelikHedef);
+            } else {
+              router.refresh();
+            }
+          }}
+        />
+      )}
       {modal === "rastgele" && <RastgeleModal kapat={() => setModal(null)} />}
       {modal === "uret" && <DenemeUretModal kapat={() => setModal(null)} />}
     </>

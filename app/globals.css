@@ -1062,25 +1062,45 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
    ========================================================================== */
 
 /* Menü barsız, tam ekran ayrı giriş sayfası */
-.giris-sayfa {
+section.giris-sayfa {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding: 40px var(--yan, 24px);
+  justify-content: center;
+  padding: 84px var(--yan, 24px) 40px;
 }
-.giris-sayfa .auth-layout {
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  grid-template-columns: 0.8fr 1fr;
-  align-items: stretch;
-}
-.auth-geri-panel {
-  display: flex;
+.giris-donus-btn {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  left: var(--yan, 24px);
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
-  min-height: 520px;
-  padding: 24px 8px;
+  gap: 8px;
+  padding: 8px 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  text-decoration: none;
+  transition: border-color 0.14s, color 0.14s;
+}
+.giris-donus-btn:hover {
+  border-color: var(--acc);
+}
+.giris-donus-ok {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--acc);
+}
+.giris-form-sar {
+  width: 100%;
+  max-width: 620px;
 }
 
 .auth-layout {
@@ -1364,17 +1384,16 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
 }
 
 @media (max-width: 920px) {
-  .giris-sayfa {
-    padding: 20px 14px 40px;
+  section.giris-sayfa {
+    padding: 74px 14px 40px;
     align-items: flex-start;
   }
-  .giris-sayfa .auth-layout,
+  .giris-donus-btn {
+    top: 14px;
+    left: 14px;
+  }
   .auth-layout {
     grid-template-columns: 1fr;
-  }
-  .auth-geri-panel {
-    min-height: auto;
-    padding: 0 0 8px;
   }
   .nav-links,
   .nav-hide-sm {

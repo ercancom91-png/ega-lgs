@@ -9,7 +9,8 @@ import { kullaniciCikisYap, useVeri } from "@/lib/store";
 import { aktifOturumAl } from "@/lib/supabase";
 import RastgeleModal from "./RastgeleModal";
 import DenemeUretModal from "./DenemeUretModal";
-import GirisKayitModal from "./GirisKayitModal";
+
+const GIRIS_YOLU = "/giris/";
 
 const LINKLER = [
   { href: "/dersler/", ad: "Dersler" },
@@ -21,7 +22,6 @@ export default function Nav() {
   const yol = usePathname();
   const router = useRouter();
   const [modal, setModal] = useState<ModalTur | null>(null);
-  const [modalUyari, setModalUyari] = useState<string | undefined>(undefined);
   const [mobilAcik, setMobilAcik] = useState(false);
   const [profilMenuAcik, setProfilMenuAcik] = useState(false);
   const profilMenuRef = useRef<HTMLDivElement | null>(null);
@@ -57,37 +57,42 @@ export default function Nav() {
       ? veri.profil.ad
       : "Profil";
 
+  // Giriş / kayıt işlemleri modal penceresi yerine giriş sayfasına yönlendirilir
+  const girisSayfasinaGit = (mod?: "giris" | "kayit") => {
+    router.push(mod === "kayit" ? `${GIRIS_YOLU}?mod=kayit` : GIRIS_YOLU);
+  };
+
   useEffect(() => {
     const dinle = (e: Event) => {
       const ev = e as CustomEvent<ModalDetay | ModalTur>;
       const det =
-        typeof ev.detail === "string"
-          ? { tur: ev.detail }
-          : ev.detail || { tur: "giris" };
-      if (!aktifOturumAl() && (det.tur === "rastgele" || det.tur === "uret")) {
-        setModalUyari(
-          "Rastgele soru çözmek veya özel deneme üretmek için lütfen giriş yapın veya ücretsiz kayıt olun."
-        );
-        setModal("giris");
+        typeof ev.detail === "string" ? { tur: ev.detail } : ev.detail;
+      if (!det) return;
+      if (!aktifOturumAl()) {
+        girisSayfasinaGit("giris");
         return;
       }
-      setModalUyari(det.uyari);
       setModal(det.tur);
     };
     window.addEventListener(MODAL_OLAY, dinle);
     return () => window.removeEventListener(MODAL_OLAY, dinle);
-  }, []);
+  }, [router]);
 
   /**
    * Misafir (kayıt olmamış / giriş yapmamış) kullanıcı koruma katmanı:
    * Kullanıcı yalnızca mevcut sayfayı görüntüleyebilir; herhangi bir içeriğe,
-   * derse, konuya, teste, denemeye veya ayarlara tıkladığında bulunduğu sayfa
-   * değişmeden Giriş / Kayıt modal penceresi açılır.
+   * derse, konuya, teste, denemeye veya ayarlara tıkladığında giriş sayfasına
+   * yönlendirilir (modal pencere açılmaz).
    */
   useEffect(() => {
     const yakala = (e: MouseEvent) => {
       if (aktifOturumAl()) return;
       if (document.querySelector(".modal-bg")) return;
+
+      const yolSuAn = window.location.pathname;
+      if (yolSuAn.startsWith("/giris") || yolSuAn.startsWith("/ogretmen/giris")) {
+        return;
+      }
 
       const hedef = e.target as HTMLElement | null;
       if (!hedef) return;
@@ -113,6 +118,9 @@ export default function Nav() {
 
       if (aksiyonElemani.tagName === "A") {
         const href = aksiyonElemani.getAttribute("href") || "";
+        if (href.startsWith("/giris") || href.startsWith("/ogretmen/giris")) {
+          return;
+        }
         const saltGoruntulemeRotalari = new Set([
           "/",
           "/dersler",
@@ -136,30 +144,23 @@ export default function Nav() {
 
       e.preventDefault();
       e.stopPropagation();
-      setModalUyari(
-        "Bu içeriğe erişmek ve işlem yapmak için giriş yapmanız veya kayıt olmanız gerekmektedir. Kayıt olmayan kullanıcılar yalnızca sayfaları görüntüleyebilir."
-      );
-      setModal("giris");
+      girisSayfasinaGit("giris");
     };
 
     document.addEventListener("click", yakala, true);
     return () => document.removeEventListener("click", yakala, true);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     setMobilAcik(false);
     setProfilMenuAcik(false);
   }, [yol]);
 
-  const modalOnAc = (tur: ModalTur, uyari?: string) => {
+  const modalOnAc = (tur: ModalTur) => {
     if (!aktifOturumAl() && (tur === "rastgele" || tur === "uret")) {
-      setModalUyari(
-        "Rastgele soru çözmek veya özel deneme üretmek için lütfen giriş yapın veya ücretsiz kayıt olun."
-      );
-      setModal("giris");
+      girisSayfasinaGit("giris");
       return;
     }
-    setModalUyari(uyari);
     setModal(tur);
   };
 
@@ -216,15 +217,11 @@ export default function Nav() {
               Deneme Başlat
             </Link>
 
-            {/* Giriş yapılmamışsa Profil sekmesi gizlenir, yalnızca Giriş / Kayıt butonu görünür */}
+            {/* Giriş yapılmamışsa Profil sekmesi gizlenir, yalnızca Giriş / Kayıt bağlantısı görünür */}
             {kuruldu && !oturumVar && (
-              <button
-                type="button"
-                className="nav-btn"
-                onClick={() => modalOnAc("giris")}
-              >
+              <Link href={GIRIS_YOLU} className="nav-btn">
                 🔐 Giriş / Kayıt
-              </button>
+              </Link>
             )}
 
             {/* Giriş yapılmışsa Profil ikonu görünür ve tıklanınca "Profil" + "Çıkış Yap" menüsü açılır */}
@@ -307,20 +304,15 @@ export default function Nav() {
               soru ve deneme çözmek için giriş yapmalısınız.
             </span>
             <div className="row" style={{ gap: 8 }}>
-              <button
-                type="button"
-                className="misafir-serit-btn"
-                onClick={() => modalOnAc("giris")}
-              >
+              <Link href={GIRIS_YOLU} className="misafir-serit-btn">
                 Giriş Yap
-              </button>
-              <button
-                type="button"
+              </Link>
+              <Link
+                href={`${GIRIS_YOLU}?mod=kayit`}
                 className="misafir-serit-btn vurgu"
-                onClick={() => modalOnAc("kayit")}
               >
                 Ücretsiz Kayıt Ol →
-              </button>
+              </Link>
             </div>
           </div>
         )}
@@ -377,17 +369,14 @@ export default function Nav() {
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
+                <Link
+                  href={GIRIS_YOLU}
                   className="nav-mobil-link"
                   style={{ textAlign: "left", color: "var(--acc)" }}
-                  onClick={() => {
-                    setMobilAcik(false);
-                    modalOnAc("giris");
-                  }}
+                  onClick={() => setMobilAcik(false)}
                 >
                   🔐 Giriş Yap / Kayıt Ol
-                </button>
+                </Link>
               )}
             </div>
             <div className="nav-mobil-actions">
@@ -416,14 +405,6 @@ export default function Nav() {
 
       {modal === "rastgele" && <RastgeleModal kapat={() => setModal(null)} />}
       {modal === "uret" && <DenemeUretModal kapat={() => setModal(null)} />}
-      {(modal === "giris" || modal === "kayit") && (
-        <GirisKayitModal
-          baslangicMod={modal}
-          uyari={modalUyari}
-          kapat={() => setModal(null)}
-          basarili={() => setOturumVar(Boolean(aktifOturumAl()))}
-        />
-      )}
     </>
   );
 }

@@ -147,6 +147,7 @@ p { margin: 0; }
 .nav-buton { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .nav-btn {
   flex-shrink: 0; white-space: nowrap;
+  display: inline-flex; align-items: center;
   background: var(--panel-3); color: var(--text);
   border: 1px solid var(--line-2);
   padding: 10px 14px; font-size: 13px; font-weight: 700;
@@ -1526,6 +1527,7 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
   color: var(--acc);
 }
 .misafir-serit-btn {
+  display: inline-flex; align-items: center;
   padding: 5px 11px;
   font-size: 12px;
   font-weight: 800;

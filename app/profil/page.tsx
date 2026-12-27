@@ -229,17 +229,9 @@ export default function Profil() {
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  window.dispatchEvent(
-                    new CustomEvent("ega-modal", { detail: { tur: "giris" } })
-                  );
-                }}
-              >
+              <Link href="/giris/" className="btn btn-primary">
                 Giriş Yap / Kayıt Ol →
-              </button>
+              </Link>
             )}
           </div>
         </div>

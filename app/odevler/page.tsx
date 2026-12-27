@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import OgrenciSoru from "@/components/OgrenciSoru";
 import SoruOnizleme from "@/components/SoruOnizleme";
-import { modalAc } from "@/lib/modal";
 import { goreceliZaman, ogrenciIstek, tarihSaat } from "@/lib/ogretmenApi";
 import {
   ODEV_TURLERI,
@@ -305,20 +304,12 @@ export default function OdevlerSayfasi() {
             girişini kullanır.
           </p>
           <div className="row wrap">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => modalAc("giris")}
-            >
+            <Link href="/giris/" className="btn btn-primary">
               🔐 Giriş Yap
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => modalAc("kayit")}
-            >
+            </Link>
+            <Link href="/giris/?mod=kayit" className="btn">
               Ücretsiz Kayıt Ol →
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -781,13 +772,9 @@ export default function OdevlerSayfasi() {
           {!aktifOturumAl()?.accessToken && (
             <>
               {" "}
-              <button
-                type="button"
-                className="ogt-link-btn"
-                onClick={() => modalAc("giris")}
-              >
+              <Link href="/giris/" className="ogt-link-btn">
                 Yeniden giriş yap
-              </button>
+              </Link>
             </>
           )}
         </div>

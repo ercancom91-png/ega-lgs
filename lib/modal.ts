@@ -1,7 +1,8 @@
 /** Uygulama genelinde açılan modalları yöneten olay otobüsü.
- *  Nav bileşeni bu olayı dinler; sayfa içi butonlar veya misafir koruma katmanı modalAc() ile açar. */
+ *  Nav bileşeni bu olayı dinler; giriş/kayıt işlemleri modal yerine /giris/ sayfasına
+ *  yönlendirilir, yalnızca rastgele soru ve deneme üretme modalları açılır. */
 
-export type ModalTur = "rastgele" | "uret" | "giris" | "kayit";
+export type ModalTur = "rastgele" | "uret";
 
 export interface ModalDetay {
   tur: ModalTur;

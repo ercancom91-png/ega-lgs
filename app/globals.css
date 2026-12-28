@@ -4240,3 +4240,14 @@ button.odev-soru-no.cevapli.aktif { outline: 2px solid var(--acc-3); outline-off
   .ogr-bar-chart { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 180px; }
   .ogr-bar-track { height: 130px; }
 }
+
+/* otomatik plan modal tarama animasyonu */
+.ogt-tarama { height: 8px; background: #1a1a1e; border: 1px solid var(--line); overflow: hidden; position: relative; }
+.ogt-tarama span { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, transparent, var(--acc), transparent); animation: tarama 1s ease infinite; }
+@keyframes tarama { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+.ogr-bar-chart-compact .ogr-bar-track { height: 120px; max-width: 40px; }
+
+/* tanıtım demo */
+.tanitim-demo { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 24px; align-items: center; }
+.tanitim-demo-sag { padding: 10px; }
+@media (max-width: 900px) { .tanitim-demo { grid-template-columns: 1fr; } }

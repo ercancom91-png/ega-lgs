@@ -20,7 +20,20 @@ const OZELLIKLER = [
   { ikon: "📈", baslik: "Akıllı Takip", metin: "İlerleme, net, hedef puan ve ödev takibini tek ekranda gör." },
 ];
 
-type Panel = "ozet" | "dersler" | "odevler" | "etkinlik";
+type Panel = "ozet" | "dersler" | "odevler" | "etkinlik" | "plan";
+
+type OtoTur = "odev" | "sinav";
+interface OtoPlan {
+  id: string;
+  tur: OtoTur;
+  baslik: string;
+  ders: string;
+  konu: string;
+  soruSayisi: number;
+  zorluk: string;
+  sure: string;
+  tarih: string;
+}
 
 export default function AnaSayfa() {
   const veri = useVeri();
@@ -28,6 +41,20 @@ export default function AnaSayfa() {
   const [oturumVar, setOturumVar] = useState(false);
   const [hazir, setHazir] = useState(false);
   const [panel, setPanel] = useState<Panel>("ozet");
+  const [otoAcik, setOtoAcik] = useState<OtoTur | null>(null);
+  const [otoDers, setOtoDers] = useState<string>("Matematik");
+  const [otoZorluk, setOtoZorluk] = useState("LGS Yeni Nesil");
+  const [otoSoru, setOtoSoru] = useState(10);
+  const [otoAsama, setOtoAsama] = useState<"hazir" | "tarama" | "sonuc">("hazir");
+  const [planlar, setPlanlar] = useState<OtoPlan[]>([]);
+  const [demoSekme, setDemoSekme] = useState<"genel" | "konu" | "deneme">("genel");
+
+  useEffect(() => {
+    try {
+      const ham = localStorage.getItem("ega.oto.planlar.v1");
+      if (ham) setPlanlar(JSON.parse(ham));
+    } catch {}
+  }, []);
 
   useEffect(() => {
     const guncelle = () => {
@@ -104,6 +131,8 @@ export default function AnaSayfa() {
           <div className="ogr-hero-not">
             <span className="pill acc">Hedef {veri.profil.hedefPuan}</span>
             <span className="pill green">{kazanilan.size} rozet</span>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOtoAsama("hazir"); setOtoAcik("odev"); }}>✨ Otomatik Ödev Oluştur</button>
+            <button type="button" className="btn btn-sm" onClick={() => { setOtoAsama("hazir"); setOtoAcik("sinav"); }}>📝 Otomatik Sınav Oluştur</button>
           </div>
         </section>
 
@@ -121,6 +150,10 @@ export default function AnaSayfa() {
             </button>
             <button type="button" className={`ogr-menu ${panel === "etkinlik" ? "on" : ""}`} onClick={() => setPanel("etkinlik")}>
               <span className="ogr-menu-ikon">🎯</span><span>Etkinlik & Takip</span>
+            </button>
+
+            <button type="button" className={`ogr-menu ${panel === "plan" ? "on" : ""}`} onClick={() => setPanel("plan")}>
+              <span className="ogr-menu-ikon">✨</span><span>Akıllı Plan</span>
             </button>
 
             <div className="ogr-sidebar-alt">
@@ -180,7 +213,7 @@ export default function AnaSayfa() {
                       <li><span className="ogr-renk-nokta" style={{ background: "var(--acc)" }} /><span>Günlük hedefin: <b>{veri.profil.hedefGunlukSoru} soru</b>.</span></li>
                     </ul>
                     <div className="row wrap" style={{ marginTop: 16 }}>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => modalAc("uret")}>Otomatik Sınav Oluştur</button>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOtoAsama("hazir"); setOtoAcik("sinav"); }}>Otomatik Sınav Oluştur</button>
                       <button type="button" className="btn btn-sm" onClick={() => modalAc("rastgele")}>Rastgele Soru</button>
                       <Link href="/banka/" className="btn btn-ghost btn-sm">Konu Testi Çöz</Link>
                     </div>
@@ -278,8 +311,142 @@ export default function AnaSayfa() {
                 </div>
               </div>
             )}
+
+            {panel === "plan" && (
+              <div className="stack" style={{ gap: 22 }}>
+                <div className="panel panel-pad">
+                  <div className="between wrap" style={{ marginBottom: 12, gap: 10 }}>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: 22, fontFamily: "var(--font-display)" }}>Akıllı Plan</h3>
+                      <p className="small muted" style={{ marginTop: 6 }}>Eksiklerine göre kişiselleştirilmiş ödev ve sınav oluştur.</p>
+                    </div>
+                    <div className="row wrap">
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => { setOtoAsama("hazir"); setOtoAcik("odev"); }}>✨ Otomatik Ödev</button>
+                      <button type="button" className="btn btn-sm" onClick={() => { setOtoAsama("hazir"); setOtoAcik("sinav"); }}>📝 Otomatik Sınav</button>
+                    </div>
+                  </div>
+                  <div className="grid g-3">
+                    {zayifDersler.map((d) => (
+                      <div key={d.ders} className="ogr-etkinlik-kart" style={{ textAlign: "left" }}>
+                        <span className="small muted">Öncelikli alan</span>
+                        <b style={{ fontSize: 20, marginTop: 6 }}>{d.ad}</b>
+                        <span className="small muted" style={{ marginTop: 6, display: "block" }}>Başarı %{d.yuzde} · odak önerilir</span>
+                      </div>
+                    ))}
+                    <div className="ogr-etkinlik-kart" style={{ textAlign: "left" }}>
+                      <span className="small muted">Önerilen tempo</span>
+                      <b style={{ fontSize: 20, marginTop: 6 }}>{veri.profil.hedefGunlukSoru} soru/gün</b>
+                      <span className="small muted" style={{ marginTop: 6, display: "block" }}>Hedef: {veri.profil.hedefPuan} puan</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel panel-pad">
+                  <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Oluşturulan Planlar</h3>
+                  {planlar.length === 0 ? (
+                    <p className="small muted" style={{ marginTop: 12 }}>Henüz plan yok. Yukarıdan otomatik ödev veya sınav oluştur.</p>
+                  ) : (
+                    <div className="stack" style={{ gap: 10, marginTop: 14 }}>
+                      {planlar.map((p) => (
+                        <div key={p.id} className="ogr-deneme-satir">
+                          <div>
+                            <b style={{ fontSize: 14 }}>{p.baslik}</b>
+                            <div className="small muted">{p.ders} · {p.konu} · {p.soruSayisi} soru · {p.zorluk}</div>
+                          </div>
+                          <span className={`pill ${p.tur === "sinav" ? "acc" : "green"}`}>{p.tur === "sinav" ? "Sınav" : "Ödev"}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </main>
         </div>
+
+        {otoAcik && (
+          <div className="modal-bg" role="dialog" aria-modal="true">
+            <div className="modal">
+              <div className="row between" style={{ marginTop: 0, marginBottom: 12 }}>
+                <h3 style={{ margin: 0 }}>{otoAcik === "sinav" ? "📝 Otomatik Sınav Oluştur" : "✨ Otomatik Ödev Oluştur"}</h3>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOtoAcik(null)}>Kapat</button>
+              </div>
+              <p className="small muted" style={{ marginBottom: 14 }}>Eksik derslerine göre kişiselleştirilmiş bir {otoAcik === "sinav" ? "sınav" : "ödev"} taslağı hazırlanır.</p>
+
+              {otoAsama === "hazir" && (
+                <div className="stack" style={{ gap: 12 }}>
+                  <label className="stack" style={{ gap: 6 }}>
+                    <span className="small muted">Ders</span>
+                    <select value={otoDers} onChange={(e) => setOtoDers(e.target.value)}>
+                      {dersIstatistik.map((d) => <option key={d.ders} value={d.ad}>{d.ad} (başarı %{d.yuzde})</option>)}
+                    </select>
+                  </label>
+                  <label className="stack" style={{ gap: 6 }}>
+                    <span className="small muted">Zorluk</span>
+                    <select value={otoZorluk} onChange={(e) => setOtoZorluk(e.target.value)}>
+                      <option>Temel</option>
+                      <option>Orta</option>
+                      <option>LGS Yeni Nesil</option>
+                    </select>
+                  </label>
+                  <label className="stack" style={{ gap: 6 }}>
+                    <span className="small muted">Soru sayısı: {otoSoru}</span>
+                    <input type="range" min={5} max={30} value={otoSoru} onChange={(e) => setOtoSoru(Number(e.target.value))} />
+                  </label>
+                  <button type="button" className="btn btn-primary" onClick={() => {
+                    setOtoAsama("tarama");
+                    setTimeout(() => setOtoAsama("sonuc"), 900);
+                  }}>Eksikleri Analiz Et ve Oluştur</button>
+                </div>
+              )}
+
+              {otoAsama === "tarama" && (
+                <div className="panel panel-pad" style={{ textAlign: "center", background: "var(--panel-2)" }}>
+                  <div className="ogt-tarama" aria-hidden="true"><span /></div>
+                  <b style={{ display: "block", marginTop: 10 }}>Eksik konular analiz ediliyor...</b>
+                  <p className="small muted" style={{ marginTop: 6 }}>{otoDers} için zayıf kazanımlar taranıyor.</p>
+                </div>
+              )}
+
+              {otoAsama === "sonuc" && (
+                <div className="stack" style={{ gap: 12 }}>
+                  <div className="panel panel-pad" style={{ background: "var(--panel-2)" }}>
+                    <b style={{ display: "block", fontSize: 18 }}>{otoDers} {otoAcik === "sinav" ? "Mini Sınavı" : "Ödev Paketi"}</b>
+                    <p className="small muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
+                      Konu odağı: {zayifDersler[0]?.ad || otoDers} eksikleri · {otoSoru} soru · {otoZorluk} · Tahmini süre {otoAcik === "sinav" ? Math.max(10, otoSoru * 2) + " dk" : Math.max(15, otoSoru * 3) + " dk"}
+                    </p>
+                    <div className="row wrap" style={{ marginTop: 10 }}>
+                      <span className="pill acc">{otoSoru} soru</span>
+                      <span className="pill">{otoZorluk}</span>
+                      <span className="pill green">Kişiselleştirildi</span>
+                    </div>
+                  </div>
+                  <div className="row wrap">
+                    <button type="button" className="btn btn-primary" onClick={() => {
+                      const yeni: OtoPlan = {
+                        id: String(Date.now()),
+                        tur: otoAcik,
+                        baslik: `${otoDers} ${otoAcik === "sinav" ? "Mini Sınavı" : "Ödev Paketi"}`,
+                        ders: otoDers,
+                        konu: (zayifDersler[0]?.ad || otoDers) + " eksikleri",
+                        soruSayisi: otoSoru,
+                        zorluk: otoZorluk,
+                        sure: otoAcik === "sinav" ? Math.max(10, otoSoru * 2) + " dk" : Math.max(15, otoSoru * 3) + " dk",
+                        tarih: new Date().toLocaleDateString("tr-TR"),
+                      };
+                      const sonraki = [yeni, ...planlar].slice(0, 20);
+                      setPlanlar(sonraki);
+                      try { localStorage.setItem("ega.oto.planlar.v1", JSON.stringify(sonraki)); } catch {}
+                      setOtoAcik(null);
+                      setPanel("plan");
+                    }}>Kaydet ve Plana Ekle</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => setOtoAsama("hazir")}>Düzenle</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -360,6 +527,60 @@ export default function AnaSayfa() {
               <span>{DERS_ADI[d]}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="tanitim-ozellikler">
+        <div className="tanitim-bolum-baslik">
+          <h2 className="h-sec" style={{ marginTop: 10 }}>Canlı analiz önizlemesi</h2>
+          <p className="small muted" style={{ marginTop: 8, maxWidth: 700 }}>Öğrenci panelinin nasıl çalıştığını giriş yapmadan incele.</p>
+        </div>
+        <div className="panel panel-pad tanitim-demo">
+          <div className="tanitim-demo-sol">
+            <div className="row wrap" style={{ gap: 8, marginBottom: 16 }}>
+              {([
+                ["genel","Genel Bakış"],
+                ["konu","Konu Eksikleri"],
+                ["deneme","Deneme Trendi"],
+              ] as const).map(([id,ad]) => (
+                <button key={id} type="button" className={`chip ${demoSekme===id?"on":""}`} onClick={()=>setDemoSekme(id)}>{ad}</button>
+              ))}
+            </div>
+            {demoSekme === "genel" && (
+              <div className="grid g-2">
+                <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Genel başarı</span><b style={{fontSize:28,marginTop:6}}>%74</b><div className="bar" style={{marginTop:10}}><i style={{width:"74%"}}/></div></div>
+                <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Tahmini puan</span><b style={{fontSize:28,marginTop:6}}>412</b><span className="small muted" style={{marginTop:8,display:"block"}}>Hedefe 38 puan kaldı</span></div>
+              </div>
+            )}
+            {demoSekme === "konu" && (
+              <div className="stack" style={{gap:10}}>
+                {[["Matematik - Cebirsel İfadeler",42,"#ff6b6b"],["Fen - Basınç",58,"#ffd400"],["Türkçe - Paragraf",81,"#5fd38d"]].map(([ad,yuzde,renk])=> (
+                  <div key={String(ad)}>
+                    <div className="between" style={{gap:10}}><span className="small">{ad}</span><b className="small">%{yuzde as number}</b></div>
+                    <div className="bar" style={{marginTop:6}}><i style={{width:`${yuzde}%`, background:String(renk)}}/></div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {demoSekme === "deneme" && (
+              <div className="ogr-bar-chart" style={{minHeight:180}}>
+                {[280,320,345,368,392,412].map((p,i)=> (
+                  <div key={i} className="ogr-bar-col">
+                    <div className="ogr-bar-track" style={{height:140}}>
+                      <div className="ogr-bar-fill" style={{height:`${Math.round((p/500)*100)}%`, background:"var(--acc)"}}/>
+                    </div>
+                    <span className="ogr-bar-val">{p}</span>
+                    <span className="ogr-bar-name">{i+1}.D</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="tanitim-demo-sag">
+            <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Öğrencini bir bakışta anla.</h3>
+            <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Eksik konular, deneme trendi ve kişiselleştirilmiş ödev önerileri tek panelde.</p>
+            <Link href="/giris/" className="btn btn-primary" style={{marginTop:18}}>Kendi Panelini Gör →</Link>
+          </div>
         </div>
       </section>
 

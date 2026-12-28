@@ -128,7 +128,6 @@ export default function OgretmenGenelBakis() {
           <p className="lead">Sınıfını ve öğrencilerini tek ekrandan takip et. {ogretmen?.brans ? `${ogretmen.brans} · ` : ""}{ogretmen?.okul || ""}</p>
         </div>
         <div className="row wrap">
-          <button type="button" className="btn ghost sm" onClick={() => void yukle()} disabled={yukleniyor}>{yukleniyor ? "Yenileniyor…" : "↻ Yenile"}</button>
           <Link href="/ogretmen/odevler/olustur/" className="btn btn-primary btn-sm">✚ Yeni Ödev / Sınav</Link>
         </div>
       </section>
@@ -149,7 +148,10 @@ export default function OgretmenGenelBakis() {
             <h3 style={{ margin: 0, fontSize: 18, fontFamily: "var(--font-display)" }}>Öğrenciler</h3>
             <span className="pill ink">{filtreli.length}</span>
           </div>
-          <input className="ogt-input ogt-ara" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Öğrenci ara..." aria-label="Öğrenci ara" />
+          <div className="ogt-ara-wrap">
+            <span className="ogt-ara-ikon">⌕</span>
+            <input className="ogt-input ogt-ara ogt-ara-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Öğrenci adı ara..." aria-label="Öğrenci ara" />
+          </div>
           <button type="button" className={`ogt-ogrenci-satir ${seciliId === "sinif" ? "on" : ""}`} onClick={() => setSeciliId("sinif")}>
             <span className="ogt-avatar">T</span>
             <span className="ogt-ogrenci-meta"><b>Tüm Sınıf / Genel Bakış</b><span>Sınıf geneli karşılaştırma</span></span>

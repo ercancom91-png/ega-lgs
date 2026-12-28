@@ -493,7 +493,7 @@ export default function AnaSayfa() {
             Ne çalışacağını bil, eksiklerini kapat, netlerini yükselt.
           </p>
           <div className="row wrap" style={{ marginTop: 28 }}>
-            <Link href="/giris/" className="btn btn-primary btn-lg">Hemen Başla →</Link>
+            <a href="#canli-analiz" className="btn btn-primary btn-lg">Hemen Başla →</a>
           </div>
           <div className="tanitim-hero-guven">
             <span>✓ Gerçek MEB soruları</span>
@@ -579,39 +579,52 @@ export default function AnaSayfa() {
               ))}
             </div>
             {demoSekme === "genel" && (
-              <div className="grid g-2">
-                <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Genel başarı</span><b style={{fontSize:28,marginTop:6}}>%74</b><div className="bar" style={{marginTop:10}}><i style={{width:"74%"}}/></div></div>
-                <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Tahmini puan</span><b style={{fontSize:28,marginTop:6}}>412</b><span className="small muted" style={{marginTop:8,display:"block"}}>Hedefe 38 puan kaldı</span></div>
+              <div>
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Öğrencinin genel durumunu tek bakışta gör: başarı oranı, tahmini puan ve hedefe kalan mesafe.</p>
+                <div className="grid g-2">
+                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Genel başarı</span><b style={{fontSize:28,marginTop:6}}>%74</b><div className="bar" style={{marginTop:10}}><i style={{width:"74%"}}/></div></div>
+                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Tahmini puan</span><b style={{fontSize:28,marginTop:6}}>412</b><span className="small muted" style={{marginTop:8,display:"block"}}>Hedefe 38 puan kaldı</span></div>
+                </div>
               </div>
             )}
             {demoSekme === "konu" && (
-              <div className="stack" style={{gap:10}}>
-                {[["Matematik - Cebirsel İfadeler",42,"#ff6b6b"],["Fen - Basınç",58,"#ffd400"],["Türkçe - Paragraf",81,"#5fd38d"]].map(([ad,yuzde,renk])=> (
-                  <div key={String(ad)}>
-                    <div className="between" style={{gap:10}}><span className="small">{ad}</span><b className="small">%{yuzde as number}</b></div>
-                    <div className="bar" style={{marginTop:6}}><i style={{width:`${yuzde}%`, background:String(renk)}}/></div>
-                  </div>
-                ))}
+              <div>
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Hangi konuda eksik olduğunu net gör. Sistem zayıf konuları öne çıkarır.</p>
+                <div className="stack" style={{gap:10}}>
+                  {[["Matematik - Cebirsel İfadeler",42,"#ff6b6b"],["Fen - Basınç",58,"#ffd400"],["Türkçe - Paragraf",81,"#5fd38d"]].map(([ad,yuzde,renk])=> (
+                    <div key={String(ad)}>
+                      <div className="between" style={{gap:10}}><span className="small">{ad}</span><b className="small">%{yuzde as number}</b></div>
+                      <div className="bar" style={{marginTop:6}}><i style={{width:`${yuzde}%`, background:String(renk)}}/></div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
             {demoSekme === "deneme" && (
-              <div className="ogr-bar-chart" style={{minHeight:180}}>
-                {[280,320,345,368,392,412].map((p,i)=> (
-                  <div key={i} className="ogr-bar-col">
-                    <div className="ogr-bar-track" style={{height:140}}>
-                      <div className="ogr-bar-fill" style={{height:`${Math.round((p/500)*100)}%`, background:"var(--acc)"}}/>
+              <div>
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Deneme sonuçlarının zaman içindeki gelişimini takip et.</p>
+                <div className="ogr-bar-chart" style={{minHeight:180}}>
+                  {[280,320,345,368,392,412].map((p,i)=> (
+                    <div key={i} className="ogr-bar-col">
+                      <div className="ogr-bar-track" style={{height:140}}>
+                        <div className="ogr-bar-fill" style={{height:`${Math.round((p/500)*100)}%`, background:"var(--acc)"}}/>
+                      </div>
+                      <span className="ogr-bar-val">{p}</span>
+                      <span className="ogr-bar-name">{i+1}.D</span>
                     </div>
-                    <span className="ogr-bar-val">{p}</span>
-                    <span className="ogr-bar-name">{i+1}.D</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
           <div className="tanitim-demo-sag">
             <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Öğrencini bir bakışta anla.</h3>
             <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Eksik konular, deneme trendi ve kişiselleştirilmiş ödev önerileri tek panelde.</p>
-            <Link href="/giris/" className="btn btn-primary" style={{marginTop:18}}>Kendi Panelini Gör →</Link>
+            <div className="stack" style={{ gap: 8, marginTop: 16 }}>
+              <span className="small muted">• Konu bazlı başarı analizi</span>
+              <span className="small muted">• Deneme net/puan takibi</span>
+              <span className="small muted">• Otomatik ödev ve sınav önerisi</span>
+            </div>
           </div>
         </div>
       </section>
@@ -675,7 +688,7 @@ export default function AnaSayfa() {
             <p className="small muted" style={{ marginTop: 10, maxWidth: 640, lineHeight: 1.8 }}>Gerçek sorular, akıllı analiz ve kişisel planla hedef puanına odaklan. Bugün başla.</p>
           </div>
           <div className="row wrap">
-            <Link href="/giris/" className="btn btn-primary btn-lg">Ücretsiz Başla →</Link>
+            <a href="#canli-analiz" className="btn btn-primary btn-lg">Ücretsiz Başla →</a>
           </div>
         </div>
       </section>

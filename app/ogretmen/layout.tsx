@@ -13,17 +13,14 @@ const MENU = [
   { href: "/ogretmen/", ad: "Genel Bakış", ikon: "▦" },
   { href: "/ogretmen/ogrenciler/", ad: "Öğrenciler", ikon: "👥" },
   { href: "/ogretmen/siniflar/", ad: "Sınıflar & Gruplar", ikon: "🏫" },
-  { href: "/ogretmen/odevler/", ad: "Ödev & Sınavlarım", ikon: "📋" },
-  { href: "/ogretmen/odevler/olustur/", ad: "Yeni Oluştur", ikon: "✚" },
+  { href: "/ogretmen/odevler/", ad: "Ödevler", ikon: "📋" },
+  { href: "/ogretmen/profil/", ad: "Profil", ikon: "⚙" },
 ];
 
 function menuAktif(yol: string, href: string): boolean {
   const y = yol.replace(/\/+$/, "");
   const h = href.replace(/\/+$/, "");
   if (h === "/ogretmen") return y === "/ogretmen";
-  if (h === "/ogretmen/odevler")
-    return y === h || (y.startsWith(h + "/") && !y.startsWith("/ogretmen/odevler/olustur"));
-  if (h === "/ogretmen/odevler/olustur") return y.startsWith(h);
   return y === h || y.startsWith(h + "/");
 }
 

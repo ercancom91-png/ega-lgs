@@ -462,28 +462,43 @@ export default function OdevOlusturSayfasi() {
     <div className="ogt-sayfa builder-sayfa">
       <section className="ogt-baslik-alan">
         <div>
-          <span className="eyebrow">
-            {duzenlenenId ? "ÖDEV & SINAV DÜZENLE" : "YENİ ÖDEV / SINAV OLUŞTUR"}
-          </span>
-          <h1 className="h-sec ogt-h1">
-            {duzenlenenId ? "Ödevi Düzenle" : "Ödev / Sınav Oluşturucu"}
-          </h1>
-          <p className="lead">
-            Sorularını zengin metin editörüyle kendin yaz: yazı tipi, başlık, madde
-            listesi, renk ve görsel ekle; çoktan seçmeli, doğru–yanlış, boşluk doldurma,
-            eşleştirme veya kısa cevap tiplerini kullan. Önizleme, öğrencinin göreceği
-            ekranın birebir aynısıdır.
-          </p>
+          <h1 className="h-sec ogt-h1">{duzenlenenId ? "Ödevi Düzenle" : "Ödev Oluştur"}</h1>
+          <p className="lead">Hazır şablon seç, sorularını ekle ve sınıfına ata.</p>
         </div>
         <div className="row wrap">
-          {duzenlenenId && duzenlenenDurum && (
-            <span className="pill acc">Düzenleniyor · {ODEV_TURLERI[tur]}</span>
-          )}
-          <Link href="/ogretmen/odevler/" className="btn btn-sm ghost">
-            ← Ödev & Sınavlarım
-          </Link>
+          {duzenlenenId && duzenlenenDurum && <span className="pill acc">Düzenleniyor · {ODEV_TURLERI[tur]}</span>}
+          <Link href="/ogretmen/odevler/" className="btn btn-sm ghost">← Ödevlere dön</Link>
         </div>
       </section>
+
+      {!duzenlenenId && (
+        <section className="panel panel-pad">
+          <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Hızlı Şablonlar</h3>
+          <p className="small muted" style={{ marginTop: 8 }}>Bir şablon seçip hemen düzenlemeye başla.</p>
+          <div className="builder-sablon-grid">
+            <button type="button" className="builder-sablon-kart" onClick={() => { setTur("odev"); setSorular([bosSoru("coktan_secmeli")]); window.scrollTo({ top: 420, behavior: "smooth" }); }}>
+              <span className="builder-sablon-ikon">◉</span>
+              <b>Çoktan Seçmeli</b>
+              <span className="small muted">Klasik test sorusu</span>
+            </button>
+            <button type="button" className="builder-sablon-kart" onClick={() => { setTur("odev"); setSorular([bosSoru("bosluk_doldurma")]); window.scrollTo({ top: 420, behavior: "smooth" }); }}>
+              <span className="builder-sablon-ikon">⌨</span>
+              <b>Boşluk Doldurma</b>
+              <span className="small muted">Cümlede boşluğu tamamla</span>
+            </button>
+            <button type="button" className="builder-sablon-kart" onClick={() => { setTur("odev"); setSorular([bosSoru("eslestirme")]); window.scrollTo({ top: 420, behavior: "smooth" }); }}>
+              <span className="builder-sablon-ikon">⇄</span>
+              <b>Eşleştirme</b>
+              <span className="small muted">Kavramları doğru eşleştir</span>
+            </button>
+            <button type="button" className="builder-sablon-kart" onClick={() => { setTur("deneme"); setSorular([bosSoru("coktan_secmeli"), bosSoru("bosluk_doldurma"), bosSoru("eslestirme")]); window.scrollTo({ top: 420, behavior: "smooth" }); }}>
+              <span className="builder-sablon-ikon">⚡</span>
+              <b>Karma Mini Sınav</b>
+              <span className="small muted">3 farklı soru tipi</span>
+            </button>
+          </div>
+        </section>
+      )}
 
       {genelHata && (
         <div className="auth-mesaj hata" role="alert">

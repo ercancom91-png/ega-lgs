@@ -4389,3 +4389,40 @@ button.odev-soru-no.cevapli.aktif { outline: 2px solid var(--acc-3); outline-off
 @media (max-width: 640px) {
   .ogt-hero-metrik { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+/* ========================= OGRETMEN SPACING / SEARCH ========================= */
+.ogt-sayfa { gap: 22px; }
+.ogt-baslik-alan { padding: 8px 0 6px; gap: 18px; }
+.ogt-baslik-alan .lead { margin-top: 10px; line-height: 1.75; }
+.ogt-kpi-satir { gap: 14px; }
+.ogt-kpi { padding: 18px 18px; min-height: 108px; display: flex; flex-direction: column; justify-content: center; }
+.ogt-kpi-etiket { margin-bottom: 10px; display: block; }
+.ogt-kpi-alt { margin-top: 8px; display: block; }
+.ogt-master-sol { padding: 20px; }
+.ogt-master-sag { padding: 24px; }
+.ogt-hero-analiz-ust { gap: 20px; }
+.ogt-hero-kimlik { gap: 16px; }
+.ogt-hero-kimlik h2 { margin-bottom: 4px; }
+.ogt-metrik { padding: 16px 14px; }
+.ogt-metrik span { line-height: 1.5; }
+
+.ogt-ara-wrap { position: relative; margin-bottom: 12px; }
+.ogt-ara-ikon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; pointer-events: none; }
+.ogt-ara-input { padding-left: 40px !important; height: 46px; background: #101013; border: 1px solid #3a3a42; }
+.ogt-ara-input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(255,212,0,.08); }
+
+/* ========================= BUILDER SABLONLARI / MINIMAL ========================= */
+.builder-sablon-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 16px; }
+.builder-sablon-kart {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 18px; background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--text); text-align: left; cursor: pointer; min-height: 132px;
+}
+.builder-sablon-kart:hover { border-color: rgba(255,212,0,.45); transform: translateY(-3px); background: rgba(255,212,0,.04); }
+.builder-sablon-ikon { font-size: 24px; color: var(--acc); line-height: 1; margin-bottom: 4px; }
+.builder-sablon-kart b { font-family: var(--font-display); font-size: 17px; }
+.builder-sayfa .builder-bolum,
+.builder-sayfa .panel { border-color: #2a2a2f; }
+.builder-sayfa input, .builder-sayfa select, .builder-sayfa textarea { background: #101013; }
+@media (max-width: 900px) { .builder-sablon-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .builder-sablon-grid { grid-template-columns: 1fr; } }

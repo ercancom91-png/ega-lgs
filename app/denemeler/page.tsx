@@ -86,14 +86,12 @@ export default function Denemeler() {
           </ol>
         </div>
         <div className="panel panel-pad">
-          <h3 style={{ fontSize: 18, marginBottom: 8 }}>Çıkmışlar bittiyse?</h3>
+          <h3 style={{ fontSize: 18, marginBottom: 8 }}>Özel Deneme Oluştur</h3>
           <p className="small muted" style={{ lineHeight: 1.9, margin: "0 0 16px" }}>
-            Menüden <b style={{ color: "var(--acc)" }}>Deneme Üret</b> butonuna bas;
-            dersleri, soru sayısını, süreyi ve zorluğu sen seçtiğin bir deneme
-            hemen kurulsun. Her açılışta farklı soru kombinasyonu gelir.
+            Dersleri, soru sayısını, süreyi ve zorluğu sen seç; sana özel bir deneme hemen kurulsun.
           </p>
           <button className="btn btn-blue" onClick={() => modalAc("uret")}>
-            Deneme oluştur →
+            Özel Deneme Oluştur →
           </button>
         </div>
       </div>

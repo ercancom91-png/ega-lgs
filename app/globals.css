@@ -4426,3 +4426,103 @@ button.odev-soru-no.cevapli.aktif { outline: 2px solid var(--acc-3); outline-off
 .builder-sayfa input, .builder-sayfa select, .builder-sayfa textarea { background: #101013; }
 @media (max-width: 900px) { .builder-sablon-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 560px) { .builder-sablon-grid { grid-template-columns: 1fr; } }
+
+/* ========================= NAV DROPDOWN / MOBIL DUZEN ========================= */
+.nav-drop { position: relative; }
+.nav-drop-btn { background: transparent; border: 0; cursor: pointer; font: inherit; }
+.nav-caret { font-size: 10px; opacity: .8; margin-left: 4px; }
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; min-width: 190px;
+  background: #141418; border: 1px solid var(--line-2); box-shadow: var(--shadow);
+  padding: 6px; z-index: 120;
+}
+.nav-drop-item {
+  display: block; width: 100%; padding: 12px 12px; text-align: left;
+  background: transparent; border: 0; color: var(--muted); font-size: 14px; cursor: pointer;
+}
+.nav-drop-item:hover { background: rgba(255,212,0,.08); color: var(--text); }
+.nav-mobil-link { display: flex; align-items: center; min-height: 44px; padding: 10px 4px; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--line); }
+.nav-mobil-link:hover, .nav-mobil-link.active { color: var(--acc); }
+.nav-mobil-btn { background: transparent; border: 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.nav-mobil-cta { color: var(--acc) !important; }
+.nav-burger { min-width: 44px; min-height: 44px; }
+@media (max-width: 1180px) {
+  .nav-links { gap: 2px; }
+  .nav-link { padding: 10px 10px; font-size: 13px; }
+  .nav-cta { padding: 10px 14px; }
+}
+
+/* ========================= RESPONSIVE / ERISILEBILIRLIK DUZELTMELERI ========================= */
+html, body { overflow-x: hidden; }
+img, svg, video { max-width: 100%; height: auto; }
+pre, code { white-space: pre-wrap; word-break: break-word; }
+.soru-metin, .soru-blok, .secenek, .opt, .panel, .tile { min-width: 0; overflow-wrap: anywhere; }
+.nav-in { gap: 10px; }
+@media (max-width: 1280px) {
+  .brand-txt span { display: none; }
+  .nav-link { padding: 10px 8px; font-size: 13px; }
+  .nav-cta { padding: 10px 12px; font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .nav-burger { display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 768px) {
+  .g-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .g-3, .g-2 { grid-template-columns: 1fr; }
+  .shell { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 420px) {
+  .g-4 { grid-template-columns: 1fr; }
+  .nav-cta { display: none; }
+}
+
+/* ========================= ILK ACILIS GATE ========================= */
+.gate-sayfa {
+  min-height: calc(100vh - 40px);
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  position: relative;
+}
+.gate-kart {
+  width: min(720px, 100%);
+  padding: 36px 32px;
+  background: linear-gradient(180deg, rgba(24,24,28,.94), rgba(10,10,12,.96));
+  border: 1px solid rgba(255,212,0,.18);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  animation: fadeUp .6s ease both;
+}
+.gate-marka { display: flex; align-items: center; gap: 14px; }
+.gate-aksiyon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+.gate-misafir {
+  margin-top: 18px; background: transparent; border: 0; color: var(--muted);
+  font-size: 15px; font-weight: 700; cursor: pointer; padding: 8px 0;
+}
+.gate-misafir:hover { color: var(--acc); }
+.gate-alt { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .gate-aksiyon { grid-template-columns: 1fr; } .gate-kart { padding: 26px 20px; } }
+
+/* ========================= DERS BENTO GRID ========================= */
+.tanitim-ders-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.tanitim-ders-kart {
+  display: flex; flex-direction: column; gap: 10px; min-height: 210px;
+  padding: 22px; background: linear-gradient(180deg, rgba(26,26,30,.94), rgba(14,14,16,.96));
+  border: 1px solid var(--line); text-decoration: none; color: inherit; position: relative; overflow: hidden;
+}
+.tanitim-ders-kart::before { content:""; position:absolute; left:0; top:0; width:100%; height:3px; background: var(--ders-renk, var(--acc)); opacity:.8; }
+.tanitim-ders-kart:hover { transform: translateY(-5px); border-color: var(--ders-renk, var(--acc)); box-shadow: 0 14px 0 rgba(0,0,0,.25), 0 0 0 1px rgba(255,212,0,.05); }
+.tanitim-ders-kart-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.tanitim-ders-ikon { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid; font-family: var(--font-display); font-size: 24px; font-weight: 800; background: rgba(255,255,255,.02); }
+.tanitim-ders-kart h3 { margin: 0; font-size: 24px; font-family: var(--font-display); }
+.tanitim-ders-kart p { line-height: 1.7; margin: 0; }
+.tanitim-ders-cta { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+@media (max-width: 980px) { .tanitim-ders-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 600px) { .tanitim-ders-grid { grid-template-columns: 1fr; } }
+
+/* ========================= FOOTER ========================= */
+.footer-ic { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.footer-links { display: flex; gap: 10px 18px; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); font-size: 14px; font-weight: 600; }
+.footer-links a:hover { color: var(--acc); }
+.footer-alt { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); line-height: 1.7; }

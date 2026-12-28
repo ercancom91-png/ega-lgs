@@ -12,12 +12,6 @@ import GirisKayitModal from "./GirisKayitModal";
 
 const GIRIS_YOLU = "/giris/";
 
-const LINKLER = [
-  { href: "/dersler/", ad: "Dersler" },
-  { href: "/banka/", ad: "Test Çöz" },
-  { href: "/meb/", ad: "MEB Çalışma Kitapları" },
-];
-
 export default function Nav() {
   const yol = usePathname();
   const router = useRouter();
@@ -25,7 +19,10 @@ export default function Nav() {
   const [uyelikHedef, setUyelikHedef] = useState<string | undefined>(undefined);
   const [mobilAcik, setMobilAcik] = useState(false);
   const [profilMenuAcik, setProfilMenuAcik] = useState(false);
+  const [testAcik, setTestAcik] = useState(false);
   const profilMenuRef = useRef<HTMLDivElement | null>(null);
+  const testMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobilRef = useRef<HTMLDivElement | null>(null);
   const [kuruldu, setKuruldu] = useState(false);
   const veri = useVeri();
   const [oturumVar, setOturumVar] = useState(false);
@@ -35,28 +32,20 @@ export default function Nav() {
     setOturumVar(Boolean(aktifOturumAl()));
   }, [yol, veri.profil.eposta, veri.profil.ad]);
 
-  // Profil açılır menüsünü dışarı tıklanınca kapat
   useEffect(() => {
     const disTiklama = (e: MouseEvent) => {
-      if (
-        profilMenuRef.current &&
-        !profilMenuRef.current.contains(e.target as Node)
-      ) {
-        setProfilMenuAcik(false);
-      }
+      const t = e.target as Node;
+      if (profilMenuRef.current && !profilMenuRef.current.contains(t)) setProfilMenuAcik(false);
+      if (testMenuRef.current && !testMenuRef.current.contains(t)) setTestAcik(false);
+      if (mobilRef.current && !mobilRef.current.contains(t) && !(t as HTMLElement)?.closest?.(".nav-burger")) setMobilAcik(false);
     };
     document.addEventListener("mousedown", disTiklama);
     return () => document.removeEventListener("mousedown", disTiklama);
   }, []);
 
-  const basHarf = kuruldu
-    ? (veri.profil.ad || "Ö").trim().slice(0, 1).toUpperCase()
-    : "Ö";
+  const basHarf = kuruldu ? (veri.profil.ad || "Ö").trim().slice(0, 1).toUpperCase() : "Ö";
   const profilFoto = kuruldu ? veri.profil.foto : undefined;
-  const kisaAd =
-    kuruldu && oturumVar && veri.profil.ad && veri.profil.ad !== "Öğrenci"
-      ? veri.profil.ad
-      : "Profil";
+  const kisaAd = kuruldu && oturumVar && veri.profil.ad && veri.profil.ad !== "Öğrenci" ? veri.profil.ad : "Profil";
 
   const uyelikModaliniAc = (hedef?: string) => {
     if (aktifOturumAl()) return;
@@ -68,8 +57,7 @@ export default function Nav() {
   useEffect(() => {
     const dinle = (e: Event) => {
       const ev = e as CustomEvent<ModalDetay | ModalTur>;
-      const det =
-        typeof ev.detail === "string" ? { tur: ev.detail } : ev.detail;
+      const det = typeof ev.detail === "string" ? { tur: ev.detail } : ev.detail;
       if (!det) return;
       if (det.tur === "uyelik") {
         if (aktifOturumAl()) return;
@@ -88,57 +76,42 @@ export default function Nav() {
     return () => window.removeEventListener(MODAL_OLAY, dinle);
   }, []);
 
-  /**
-   * Oturum açılmadan ders, soru, test ve denemelere basıldığında sayfaya
-   * yönlendirmek yerine üyelik isteyen modal penceresi açılır.
-   */
   useEffect(() => {
     const yakala = (e: MouseEvent) => {
       if (aktifOturumAl()) return;
       if (document.querySelector(".modal-bg")) return;
-
       const hedef = e.target as HTMLElement | null;
       if (!hedef) return;
-
       if (
         hedef.closest(".nav-burger") ||
         hedef.closest(".slider-arrow") ||
-        hedef.closest(".slider-nav")
-      ) {
-        return;
-      }
-
-      const aksiyonElemani = hedef.closest(
-        "button, a, input, select, .ders-card, .konu-card, .tile, .opt, .hedef-chip, .hedef-step"
-      ) as HTMLElement | null;
-
+        hedef.closest(".slider-nav") ||
+        hedef.closest("[data-serbest]") ||
+        hedef.closest(".tanitim-demo") ||
+        hedef.closest(".tanitim-slider") ||
+        hedef.closest(".gate-sayfa") ||
+        hedef.closest(".nav-drop") ||
+        hedef.closest(".nav-mobil")
+      ) return;
+      const aksiyonElemani = hedef.closest("button, a, input, select, .ders-card, .konu-card, .tile, .opt, .hedef-chip, .hedef-step") as HTMLElement | null;
       if (!aksiyonElemani) return;
-      if (aksiyonElemani.tagName === "INPUT" || aksiyonElemani.tagName === "SELECT") {
-        return;
-      }
-
+      if (aksiyonElemani.tagName === "INPUT" || aksiyonElemani.tagName === "SELECT") return;
       if (aksiyonElemani.tagName === "A") {
         const href = aksiyonElemani.getAttribute("href") || "";
-        if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
-          return;
-        }
+        if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
         const yolTemiz = href.replace(/^\/ega-lgs/, "") || "/";
-        const serbestRotalar = ["/", "/giris", "/ogretmen/giris", "/ogretmen"];
-        const serbestMi = serbestRotalar.some(
-          (r) => yolTemiz === r || yolTemiz.startsWith(r + "/")
-        );
+        const serbestRotalar = ["/", "/giris", "/ogretmen/giris", "/ogretmen", "/ogretmen/tanitim"];
+        const serbestMi = serbestRotalar.some((r) => yolTemiz === r || yolTemiz.startsWith(r + "/"));
         if (serbestMi) return;
         e.preventDefault();
         e.stopPropagation();
         uyelikModaliniAc(yolTemiz);
         return;
       }
-
       e.preventDefault();
       e.stopPropagation();
       uyelikModaliniAc();
     };
-
     document.addEventListener("click", yakala, true);
     return () => document.removeEventListener("click", yakala, true);
   }, []);
@@ -146,6 +119,7 @@ export default function Nav() {
   useEffect(() => {
     setMobilAcik(false);
     setProfilMenuAcik(false);
+    setTestAcik(false);
   }, [yol]);
 
   const modalOnAc = (tur: ModalTur) => {
@@ -154,16 +128,19 @@ export default function Nav() {
       return;
     }
     setModal(tur);
+    setTestAcik(false);
+    setMobilAcik(false);
   };
 
   const handleCikis = async () => {
     await kullaniciCikisYap();
     setOturumVar(false);
     setProfilMenuAcik(false);
-    if (yol.startsWith("/profil")) {
-      router.push("/");
-    }
+    if (yol.startsWith("/profil")) router.push("/");
   };
+
+  const linkAktif = (href: string) => yol === href || yol.startsWith(href.replace(/\/$/, ""));
+  const testAktif = yol.startsWith("/banka") || yol.startsWith("/soru");
 
   return (
     <>
@@ -178,45 +155,30 @@ export default function Nav() {
           </Link>
 
           <div className="nav-links">
-            {LINKLER.map((l) => {
-              const aktif = yol.startsWith(l.href.replace(/\/$/, ""));
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`nav-link ${aktif ? "active" : ""}`}
-                >
-                  {l.ad}
-                </Link>
-              );
-            })}
+            <Link href="/dersler/" className={`nav-link ${linkAktif("/dersler/") ? "active" : ""}`}>Dersler</Link>
+
+            <div className="nav-drop" ref={testMenuRef}>
+              <button type="button" className={`nav-link nav-drop-btn ${testAktif || testAcik ? "active" : ""}`} onClick={() => setTestAcik((v) => !v)} aria-expanded={testAcik} aria-haspopup="menu">
+                Test Çöz <span className="nav-caret">▾</span>
+              </button>
+              {testAcik && (
+                <div className="nav-drop-menu" role="menu">
+                  <Link href="/banka/" className="nav-drop-item" role="menuitem" onClick={() => setTestAcik(false)}>Konu Testi</Link>
+                  <button type="button" className="nav-drop-item" role="menuitem" onClick={() => modalOnAc("rastgele")}>Rastgele Soru</button>
+                </div>
+              )}
+            </div>
+
+            <Link href="/meb/" className={`nav-link ${linkAktif("/meb/") ? "active" : ""}`}>MEB Kitapları</Link>
           </div>
 
           <div className="nav-buton">
-            <button
-              className="nav-btn nav-hide-sm"
-              onClick={() => modalOnAc("rastgele")}
-            >
-              🎲 Rastgele Soru
-            </button>
-            <button
-              className="nav-btn nav-hide-sm"
-              onClick={() => modalOnAc("uret")}
-            >
-              Deneme Üret
-            </button>
-            <Link href="/denemeler/" className="nav-cta">
-              Deneme Başlat
-            </Link>
+            <Link href="/denemeler/" className="nav-cta">Deneme Başlat</Link>
 
-            {/* Giriş yapılmamışsa Profil sekmesi gizlenir, yalnızca Giriş Yap bağlantısı görünür */}
             {kuruldu && !oturumVar && (
-              <Link href={GIRIS_YOLU} className="nav-btn">
-                🔐 Giriş Yap
-              </Link>
+              <button type="button" className="nav-btn" onClick={() => modalOnAc("uyelik")}>Giriş Yap</button>
             )}
 
-            {/* Giriş yapılmışsa Profil ikonu görünür ve tıklanınca "Profil" + "Çıkış Yap" menüsü açılır */}
             {kuruldu && oturumVar && (
               <div className="nav-profil-kapsam" ref={profilMenuRef}>
                 <button
@@ -229,11 +191,7 @@ export default function Nav() {
                   <span className="nav-avatar">
                     {profilFoto ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={profilFoto}
-                        alt={kisaAd}
-                        className="avatar-img"
-                      />
+                      <img src={profilFoto} alt={kisaAd} className="avatar-img" />
                     ) : (
                       basHarf
                     )}
@@ -244,31 +202,13 @@ export default function Nav() {
 
                 {profilMenuAcik && (
                   <div className="nav-profil-menu" role="menu">
-                    <Link
-                      href="/odevler/"
-                      className="nav-profil-item"
-                      role="menuitem"
-                      onClick={() => setProfilMenuAcik(false)}
-                    >
-                      <span>📚</span>
+                    <Link href="/odevler/" className="nav-profil-item" role="menuitem" onClick={() => setProfilMenuAcik(false)}>
                       <span>Ödevlerim</span>
                     </Link>
-                    <Link
-                      href="/profil/"
-                      className="nav-profil-item"
-                      role="menuitem"
-                      onClick={() => setProfilMenuAcik(false)}
-                    >
-                      <span>👤</span>
+                    <Link href="/profil/" className="nav-profil-item" role="menuitem" onClick={() => setProfilMenuAcik(false)}>
                       <span>Profil</span>
                     </Link>
-                    <button
-                      type="button"
-                      className="nav-profil-item cikis"
-                      role="menuitem"
-                      onClick={handleCikis}
-                    >
-                      <span>🚪</span>
+                    <button type="button" className="nav-profil-item tehlike" role="menuitem" onClick={handleCikis}>
                       <span>Çıkış Yap</span>
                     </button>
                   </div>
@@ -276,118 +216,52 @@ export default function Nav() {
               </div>
             )}
 
-            <button
-              type="button"
-              className="nav-burger"
-              onClick={() => setMobilAcik((v) => !v)}
-              aria-label="Menüyü aç veya kapat"
-              aria-expanded={mobilAcik}
-            >
+            <button className="nav-burger" onClick={() => setMobilAcik((o) => !o)} aria-label="Menüyü aç" aria-expanded={mobilAcik}>
               {mobilAcik ? "✕" : "☰"}
             </button>
           </div>
         </div>
 
-        {/* Mobil ve Tablet Açılır Menü */}
         {mobilAcik && (
-          <div className="nav-mobil">
-            <div className="nav-mobil-links">
-              {LINKLER.map((l) => {
-                const aktif = yol.startsWith(l.href.replace(/\/$/, ""));
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    className={`nav-mobil-link ${aktif ? "active" : ""}`}
-                  >
-                    {l.ad}
-                  </Link>
-                );
-              })}
-              <Link
-                href="/denemeler/"
-                className={`nav-mobil-link ${yol.startsWith("/denemeler") ? "active" : ""}`}
-              >
-                Çıkmış Denemeler
-              </Link>
-              <Link
-                href="/istatistik/"
-                className={`nav-mobil-link ${yol.startsWith("/istatistik") ? "active" : ""}`}
-              >
-                İstatistik & Rozetler
-              </Link>
-              {oturumVar ? (
-                <>
-                  <Link
-                    href="/odevler/"
-                    className={`nav-mobil-link ${yol.startsWith("/odevler") ? "active" : ""}`}
-                  >
-                    📚 Ödevlerim
-                  </Link>
-                  <Link
-                    href="/profil/"
-                    className={`nav-mobil-link ${yol.startsWith("/profil") ? "active" : ""}`}
-                  >
-                    👤 Profil ({kisaAd})
-                  </Link>
-                  <button
-                    type="button"
-                    className="nav-mobil-link"
-                    style={{ textAlign: "left", color: "var(--red-soft)" }}
-                    onClick={handleCikis}
-                  >
-                    🚪 Çıkış Yap
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href={GIRIS_YOLU}
-                  className="nav-mobil-link"
-                  style={{ textAlign: "left", color: "var(--acc)" }}
-                  onClick={() => setMobilAcik(false)}
-                >
-                  🔐 Giriş Yap
-                </Link>
-              )}
-            </div>
-            <div className="nav-mobil-actions">
-              <button
-                className="btn btn-sm"
-                onClick={() => {
-                  setMobilAcik(false);
-                  modalOnAc("rastgele");
-                }}
-              >
-                🎲 Rastgele Soru
-              </button>
-              <button
-                className="btn btn-sm"
-                onClick={() => {
-                  setMobilAcik(false);
-                  modalOnAc("uret");
-                }}
-              >
-                ⚡ Deneme Üret
-              </button>
-            </div>
+          <div className="nav-mobil" ref={mobilRef}>
+            <Link href="/dersler/" className={`nav-mobil-link ${linkAktif("/dersler/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Dersler</Link>
+            <Link href="/banka/" className={`nav-mobil-link ${linkAktif("/banka/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Konu Testi</Link>
+            <button className="nav-mobil-link nav-mobil-btn" onClick={() => modalOnAc("rastgele")}>Rastgele Soru</button>
+            <Link href="/meb/" className={`nav-mobil-link ${linkAktif("/meb/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>MEB Kitapları</Link>
+            <Link href="/denemeler/" className="nav-mobil-link nav-mobil-cta" onClick={() => setMobilAcik(false)}>Deneme Başlat</Link>
+
+            {kuruldu && !oturumVar && (
+              <button type="button" className="nav-mobil-link nav-mobil-btn" onClick={() => modalOnAc("uyelik")}>Giriş Yap</button>
+            )}
+            {kuruldu && oturumVar && (
+              <>
+                <Link href="/odevler/" className={`nav-mobil-link ${linkAktif("/odevler/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Ödevlerim</Link>
+                <Link href="/profil/" className={`nav-mobil-link ${linkAktif("/profil/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Profil</Link>
+                <button type="button" className="nav-mobil-link nav-mobil-btn tehlike" onClick={() => { void handleCikis(); setMobilAcik(false); }}>Çıkış Yap</button>
+              </>
+            )}
           </div>
         )}
       </nav>
 
+      {modal === "rastgele" && <RastgeleModal kapat={() => setModal(null)} />}
+      {modal === "uret" && <DenemeUretModal kapat={() => setModal(null)} />}
       {modal === "uyelik" && (
         <GirisKayitModal
-          kapat={() => setModal(null)}
+          uyari={uyelikHedef ? "Bu bölümü görüntülemek ve işlem yapmak için önce ücretsiz hesap oluştur ya da giriş yap." : undefined}
+          kapat={() => { setModal(null); setUyelikHedef(undefined); }}
           basarili={() => {
-            if (uyelikHedef && uyelikHedef !== "/") {
-              router.push(uyelikHedef);
-            } else {
-              router.refresh();
+            const hedef = uyelikHedef;
+            setModal(null);
+            setUyelikHedef(undefined);
+            if (hedef) {
+              if (typeof window !== "undefined") window.location.assign(hedef);
+              return;
             }
+            if (typeof window !== "undefined") window.location.reload();
           }}
         />
       )}
-      {modal === "rastgele" && <RastgeleModal kapat={() => setModal(null)} />}
-      {modal === "uret" && <DenemeUretModal kapat={() => setModal(null)} />}
     </>
   );
 }

@@ -5,7 +5,13 @@ import Kabuk from "@/components/Kabuk";
 export const metadata: Metadata = {
   title: "EGA · LGS Hazırlık Platformu",
   description:
-    "MEB çıkmış LGS denemeleri (2018–2025), çalışma kitapları, 7.000+ soruluk gerçek soru bankası ve resmî sürelerle sınav simülasyonu. Liseye hazırlanan öğrenciler için.",
+    "MEB çıkmış LGS denemeleri (2018–2025), çalışma kitapları, gerçek soru bankası ve resmî sürelerle sınav simülasyonu. Liseye hazırlanan öğrenciler için.",
+  openGraph: {
+    title: "EGA · LGS Hazırlık Platformu",
+    description: "Çıkmış sorular, konu testleri, deneme simülasyonu ve akıllı takip tek platformda.",
+    type: "website",
+    locale: "tr_TR",
+  },
 };
 
 export default function RootLayout({

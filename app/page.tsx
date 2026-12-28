@@ -9,6 +9,7 @@ import { CIKMIS_YILLAR } from "@/lib/exams";
 import { modalAc } from "@/lib/modal";
 import { aktifOturumAl, OTURUM_OLAY } from "@/lib/supabase";
 import OgrenciOdevPanel from "@/components/OgrenciOdevPanel";
+import GirisKayitModal from "@/components/GirisKayitModal";
 import { DERS_ADI, DERS_RENK, Ders } from "@/lib/types";
 
 const DERSLER = Object.keys(DERS_ADI) as Ders[];
@@ -48,12 +49,17 @@ export default function AnaSayfa() {
   const [otoAsama, setOtoAsama] = useState<"hazir" | "tarama" | "sonuc">("hazir");
   const [planlar, setPlanlar] = useState<OtoPlan[]>([]);
   const [demoSekme, setDemoSekme] = useState<"genel" | "konu" | "deneme">("genel");
+  const [misafirOnay, setMisafirOnay] = useState(false);
+  const [gateHazir, setGateHazir] = useState(false);
+  const [gateModal, setGateModal] = useState<"giris"|"kayit"|null>(null);
 
   useEffect(() => {
     try {
       const ham = localStorage.getItem("ega.oto.planlar.v1");
       if (ham) setPlanlar(JSON.parse(ham));
     } catch {}
+    try { setMisafirOnay(sessionStorage.getItem("ega.misafir.v1") === "1"); } catch {}
+    setGateHazir(true);
   }, []);
 
   useEffect(() => {
@@ -466,6 +472,59 @@ export default function AnaSayfa() {
     );
   }
 
+  /* ========================= İLK AÇILIŞ: LOGIN GATE ========================= */
+  if (gateHazir && !oturumVar && !misafirOnay) {
+    return (
+      <div className="gate-sayfa">
+        <div className="arka-vektorler" aria-hidden="true">
+          <span className="av av-a">∑</span><span className="av av-b">π</span><span className="av av-c">⚛</span>
+          <span className="av av-d">△</span><span className="av av-e">∞</span><span className="av av-f">✎</span>
+          <span className="av av-g">√</span><span className="av av-h">Aa</span>
+        </div>
+        <div className="gate-kart panel panel-pad">
+          <div className="gate-marka">
+            <span className="brand-mark">E</span>
+            <div>
+              <b style={{ fontFamily: "var(--font-display)", fontSize: 28, display: "block" }}>EGA</b>
+              <span className="small muted">LGS Hazırlık Platformu</span>
+            </div>
+          </div>
+          <p className="eyebrow" style={{ display: "block", marginTop: 18 }}>HOŞ GELDİN</p>
+          <h1 className="h-sec" style={{ margin: "10px 0 10px", fontSize: "clamp(30px,4vw,44px)" }}>Hedefine akıllı çalış.</h1>
+          <p className="lead" style={{ maxWidth: 560 }}>Çıkmış sorular, denemeler ve kişisel analizle LGS hazırlığını tek yerden yönet.</p>
+
+          <div className="gate-aksiyon">
+            <button type="button" className="btn btn-primary btn-lg" style={{ width: "100%", justifyContent: "center" }} onClick={() => setGateModal("giris")}>Giriş Yap</button>
+            <button type="button" className="btn btn-ghost btn-lg" style={{ width: "100%", justifyContent: "center" }} onClick={() => setGateModal("kayit")}>Üye Ol</button>
+          </div>
+
+          <button type="button" className="gate-misafir" onClick={() => { try { sessionStorage.setItem("ega.misafir.v1", "1"); } catch {} setMisafirOnay(true); }}>
+            Üyeliksiz devam et →
+          </button>
+
+          <div className="gate-alt">
+            <span>✓ Gerçek MEB soruları</span>
+            <span>✓ Deneme simülasyonu</span>
+            <span>✓ Akıllı takip</span>
+          </div>
+        </div>
+
+        {gateModal && (
+          <GirisKayitModal
+            baslangicMod={gateModal}
+            kapat={() => setGateModal(null)}
+            basarili={() => {
+              setGateModal(null);
+              try { sessionStorage.setItem("ega.misafir.v1", "1"); } catch {}
+              setMisafirOnay(true);
+              window.location.reload();
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
   /* ========================= MİSAFİR: ÜRÜN TANITIMI ========================= */
   return (
     <div className="home-wide tanitim-sayfa">
@@ -550,15 +609,27 @@ export default function AnaSayfa() {
       <section className="tanitim-dersler">
         <div className="tanitim-bolum-baslik">
           <h2 className="h-sec" style={{ marginTop: 10 }}>6 derste tam hazırlık</h2>
-          <p className="small muted" style={{ marginTop: 8, maxWidth: 680 }}>Türkçe’den Fen’e tüm LGS dersleri tek yerde. Konu seç, çöz, ilerlemeni gör.</p>
+          <p className="small muted" style={{ marginTop: 8, maxWidth: 680 }}>Her ders için konu testleri, çıkmış sorular ve akıllı takip. Zayıf olduğun derse odaklan.</p>
         </div>
-        <div className="tanitim-ders-serit">
-          {DERSLER.map((d) => (
-            <div key={d} className="tanitim-ders-cip" style={{ borderColor: DERS_RENK[d] }}>
-              <span className="ogr-renk-nokta" style={{ background: DERS_RENK[d] }} />
-              <span>{DERS_ADI[d]}</span>
-            </div>
-          ))}
+        <div className="tanitim-ders-grid">
+          {DERSLER.map((d) => {
+            const sayi = BANK.filter((s) => s.ders === d).length;
+            const renk = DERS_RENK[d];
+            const ikon: Record<string,string> = { Turkce:"T", Matematik:"∑", Fen:"⚛", Inkilap:"⏳", Din:"☪", Ingilizce:"A" };
+            const acik: Record<string,string> = { Turkce:"Paragraf, sözel mantık ve dil bilgisi.", Matematik:"Problem çözme, yeni nesil sorular.", Fen:"Deney, grafik yorumlama ve bilimsel süreç.", Inkilap:"Kazanım odaklı tarih ve anayasa.", Din:"Kavram, ayet-hadis ve değerler.", Ingilizce:"Kelime, okuma ve dilbilgisi." };
+            const slug = d.toLowerCase().replace("ı","i").replace("ç","c").replace("ş","s").replace("ğ","g").replace("ö","o").replace("ü","u");
+            return (
+              <Link key={d} href={`/dersler/${slug}/`} className="tanitim-ders-kart" style={{ ["--ders-renk" as string]: renk }}>
+                <div className="tanitim-ders-kart-ust">
+                  <span className="tanitim-ders-ikon" style={{ color: renk, borderColor: renk }}>{ikon[d]}</span>
+                  <span className="pill" style={{ borderColor: renk, color: renk }}>{sayi} soru</span>
+                </div>
+                <h3>{DERS_ADI[d]}</h3>
+                <p className="small muted">{acik[d]}</p>
+                <span className="tanitim-ders-cta" style={{ color: renk }}>Çalışmaya başla →</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -669,7 +740,7 @@ export default function AnaSayfa() {
               </p>
               <div className="row wrap" style={{ marginTop: 18 }}>
                 <Link href="/ogretmen/tanitim/" className="btn btn-primary">Paneli Keşfet →</Link>
-                <Link href="/ogretmen/giris/" className="btn btn-ghost">Öğretmen Girişi</Link>
+                <button type="button" className="btn btn-ghost" onClick={() => modalAc("uyelik")}>Öğretmen Girişi</button>
               </div>
             </div>
             <div className="tanitim-slider-sag">

@@ -39,9 +39,11 @@ export default function SinavSayfasi() {
   const [yok, setYok] = useState(false);
   /** Sınavın açılış sorgusu — sonuç "Tekrar aç" ile aynı sınavı yeniden yüklesin */
   const kaynakRef = useRef("");
+  const kayitRef = useRef("");
 
   useEffect(() => {
     kaynakRef.current = window.location.search.replace(/^\?/, "");
+    kayitRef.current = "ega.sinav.v1:" + kaynakRef.current;
     const id = parametre("id");
     const seedParam = parametre("seed");
     const ozelParam = parametre("ozel");
@@ -71,6 +73,38 @@ export default function SinavSayfasi() {
     setTanim(t);
     setSorular(denemeSorulariniUret(t, seed));
   }, []);
+
+  // Yenilemede yarım kalan sınavı geri yükle
+  useEffect(() => {
+    if (!tanim || sorular.length === 0) return;
+    try {
+      const ham = localStorage.getItem(kayitRef.current);
+      if (!ham) return;
+      const k = JSON.parse(ham);
+      if (k && k.faz && k.faz !== "sonuc") {
+        if (k.cevaplar) setCevaplar(k.cevaplar);
+        if (Array.isArray(k.isaretlenen)) setIsaretlenen(k.isaretlenen);
+        if (typeof k.oturum === "number") setOturum(k.oturum);
+        if (typeof k.aktif === "number") setAktif(k.aktif);
+        if (typeof k.baslangic === "number") setBaslangic(k.baslangic);
+        if (typeof k.kalan === "number") setKalan(k.kalan);
+        if (k.faz === "sinav" || k.faz === "ara" || k.faz === "hazir") setFaz(k.faz);
+      }
+    } catch {}
+  }, [tanim, sorular.length]);
+
+  // İlerlemeyi kaydet
+  useEffect(() => {
+    if (!kayitRef.current || !tanim) return;
+    if (faz === "sonuc") {
+      try { localStorage.removeItem(kayitRef.current); } catch {}
+      return;
+    }
+    if (faz === "hazir") return;
+    try {
+      localStorage.setItem(kayitRef.current, JSON.stringify({ faz, oturum, aktif, cevaplar, isaretlenen, baslangic, kalan }));
+    } catch {}
+  }, [faz, oturum, aktif, cevaplar, isaretlenen, baslangic, kalan, tanim]);
 
   const oturumSorulari = useMemo(() => {
     if (!tanim) return [] as { bas: number; bit: number; liste: Soru[] }[];
@@ -130,7 +164,17 @@ export default function SinavSayfasi() {
 
   useEffect(() => {
     if (faz !== "sinav" || !tanim) return;
-    kalanRef.current = tanim.oturumlar[oturum].sure;
+    let basKalan = tanim.oturumlar[oturum].sure;
+    try {
+      const ham = localStorage.getItem(kayitRef.current);
+      if (ham) {
+        const k = JSON.parse(ham);
+        if (k && k.faz === "sinav" && k.oturum === oturum && typeof k.kalan === "number" && k.kalan > 0 && k.kalan < basKalan) {
+          basKalan = k.kalan;
+        }
+      }
+    } catch {}
+    kalanRef.current = basKalan;
     setKalan(kalanRef.current);
     const t = setInterval(() => {
       kalanRef.current -= 1;

@@ -67,16 +67,27 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
       <KilitPerdesi />
       <main className="shell">{children}</main>
       <footer className="footer">
-        <b>EGA</b> — MEB çıkmış sorular, çalışma kitapları ve resmî LGS
-        kurallarıyla hazırlanan ücretsiz hazırlık platformu.
-        <br />
-        Puanlama MEB kılavuzundaki formülle (ham puan = doğru − yanlış/3, katsayı
-        4/1) hesaplanır; tahmini değerdir.
-        <br />
-        <span className="footer-ogretmen">
-          Eğitimciler için{" "}
-          <Link href="/ogretmen/giris/">Öğretmen Paneli →</Link>
-        </span>
+        <div className="footer-ic">
+          <div>
+            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+              <span className="brand-mark" style={{ width:34, height:34, fontSize:18 }}>E</span>
+              <b style={{ fontFamily:"var(--font-display)", fontSize:22 }}>EGA</b>
+            </div>
+            <p className="small muted" style={{ maxWidth: 420, lineHeight: 1.8 }}>
+              MEB çıkmış sorular, çalışma kitapları ve resmî LGS kurallarıyla hazırlanan hazırlık platformu.
+            </p>
+          </div>
+          <div className="footer-links">
+            <Link href="/dersler/">Dersler</Link>
+            <Link href="/banka/">Test Çöz</Link>
+            <Link href="/meb/">MEB Kitapları</Link>
+            <Link href="/denemeler/">Denemeler</Link>
+            <Link href="/ogretmen/tanitim/">Öğretmen Paneli</Link>
+          </div>
+        </div>
+        <div className="footer-alt small muted">
+          Puanlama MEB kılavuzundaki formülle (ham puan = doğru − yanlış/3, katsayı 4/1) hesaplanır; tahmini değerdir.
+        </div>
       </footer>
     </>
   );

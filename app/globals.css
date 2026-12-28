@@ -1300,28 +1300,33 @@ section.giris-sayfa {
 .eg-kayan {
   margin-top: 20px;
   overflow: hidden;
-  white-space: nowrap;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(255,212,0,.25);
   border-bottom: 1px solid var(--line);
-  padding: 10px 0;
+  padding: 12px 0;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: rgba(255,212,0,.03);
+}
+.eg-kayan-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: eg-kayan 28s linear infinite;
+}
+.eg-kayan-track span {
+  display: inline-block;
+  padding-right: 60px;
+  flex-shrink: 0;
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--muted-2);
-  animation: eg-kayan 26s linear infinite;
-}
-.eg-kayan span {
-  display: inline-block;
-  padding-right: 60px;
 }
 @keyframes eg-kayan {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 .auth-mesaj {
@@ -4563,4 +4568,75 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
   .giris-modal-split { grid-template-columns: 1fr; max-width: 620px !important; }
   .giris-split-sol { display: none; }
   .giris-split-sag { max-height: calc(100vh - 32px); }
+}
+
+/* ========================= FOOTER YENI ========================= */
+.footer.footer-yeni {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 0 18px;
+  border-top: 1px solid rgba(255,212,0,.22);
+  background: linear-gradient(180deg, rgba(255,212,0,.03), rgba(0,0,0,0) 22%), #0a0a0c;
+}
+.footer-glow {
+  position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,212,0,.8), transparent);
+  box-shadow: 0 0 24px rgba(255,212,0,.25);
+}
+.footer.footer-yeni .footer-ic {
+  display: grid;
+  grid-template-columns: minmax(0,1.2fr) repeat(4, minmax(0,.55fr));
+  gap: 28px;
+  align-items: start;
+}
+.footer-kolon { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.footer-kolon a { color: var(--muted); font-size: 14px; transition: color .18s ease, transform .18s ease; }
+.footer-kolon a:hover { color: var(--acc); transform: translateX(3px); }
+.footer-baslik { font-family: var(--font-display); font-size: 14px; color: var(--text); margin-bottom: 4px; letter-spacing: .02em; }
+.footer-durum { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--muted); font-size: 13px; }
+.footer-sosyal { display: flex; gap: 10px; margin-top: 16px; }
+.footer-sosyal-link {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 1px solid var(--line-2); background: rgba(255,255,255,.02); color: var(--acc);
+}
+.footer-sosyal-link:hover { border-color: var(--acc); background: rgba(255,212,0,.06); transform: translateY(-2px); }
+.footer-cta-kutu { padding: 18px; border: 1px solid var(--line); background: rgba(255,212,0,.04); }
+.footer.footer-yeni .footer-alt {
+  margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;
+}
+.footer-yukari {
+  width: 42px; height: 42px; display: grid; place-items: center; margin-left: auto;
+  background: transparent; border: 1px solid var(--line-2); color: var(--muted); cursor: pointer;
+}
+.footer-yukari:hover { color: var(--acc); border-color: var(--acc); transform: translateY(-2px); }
+@media (max-width: 1100px) {
+  .footer.footer-yeni .footer-ic { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .footer-marka { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .footer.footer-yeni .footer-ic { grid-template-columns: 1fr; }
+  .footer.footer-yeni .footer-alt { flex-direction: column; align-items: flex-start; }
+  .footer-yukari { margin-left: 0; }
+}
+
+/* ========================= ARKA PLAN CIZIMLERI ========================= */
+.bg-fx .grid-lines {
+  background-image:
+    linear-gradient(rgba(255,212,0,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,212,0,.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.bg-fx::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 700px 380px at 15% 20%, rgba(255,212,0,.10), transparent 60%),
+    radial-gradient(ellipse 500px 300px at 85% 70%, rgba(255,212,0,.07), transparent 65%),
+    radial-gradient(ellipse 420px 260px at 70% 15%, rgba(255,77,79,.05), transparent 70%);
+  pointer-events: none;
+}
+.bg-cizimler {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9;
+  filter: drop-shadow(0 0 18px rgba(255,212,0,.08));
 }

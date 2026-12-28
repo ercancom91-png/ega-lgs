@@ -801,10 +801,6 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      <div className="eg-kayan yaz" aria-hidden="true" style={{ marginTop: 10 }}>
-        <span>EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 · ÖĞRETMEN PANELİ · ÖDEV TAKİBİ · PERFORMANS ANALİZİ · </span>
-        <span aria-hidden="true">EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 · ÖĞRETMEN PANELİ · ÖDEV TAKİBİ · PERFORMANS ANALİZİ · </span>
-      </div>
     </div>
   );
 }

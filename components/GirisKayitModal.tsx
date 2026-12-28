@@ -122,12 +122,11 @@ export default function GirisKayitModal({
       basaKaydir();
       return;
     }
-    setMesaj({ tur: "ok", yazi: yanit.mesaj || "Giriş başarılı." });
+    setMesaj({ tur: "ok", yazi: yanit.mesaj || "Giriş başarılı. Öğretmen paneline yönlendiriliyorsunuz..." });
     setTimeout(() => {
-      basarili?.();
       kapat();
       router.push("/ogretmen/");
-    }, 350);
+    }, 500);
   };
 
   const kodGonder = async (e?: React.FormEvent) => {
@@ -285,9 +284,7 @@ export default function GirisKayitModal({
                 setMesaj(null);
               }}
             >
-              <span className="giris-rol-ikon" aria-hidden="true">
-                🎓
-              </span>
+              <span className="giris-rol-ikon" aria-hidden="true" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>◎</span>
               <b>Öğrenci Girişi</b>
               <em>Soru çöz, ödevlerini takip et</em>
             </button>
@@ -300,9 +297,7 @@ export default function GirisKayitModal({
                 setMesaj(null);
               }}
             >
-              <span className="giris-rol-ikon" aria-hidden="true">
-                🧑‍🏫
-              </span>
+              <span className="giris-rol-ikon" aria-hidden="true" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>◈</span>
               <b>Öğretmen Girişi</b>
               <em>Sınıf ve ödevlerini yönet</em>
             </button>

@@ -287,8 +287,7 @@ export default function OdevlerSayfasi() {
             <span className="eyebrow">ÖĞRENCİ · ÖDEV & SINAVLARIM</span>
             <h1 className="h-sec ogt-h1">Ödevlerim</h1>
             <p className="lead">
-              Öğretmeninin sana atadığı ödev, etkinlik, çalışma kağıdı ve deneme
-              sınavlarını buradan çöz; puanını ve çözümlerini hemen gör.
+              Atanan ödev ve sınavlarını burada gör, çöz ve sonuçlarını takip et.
             </p>
           </div>
         </section>

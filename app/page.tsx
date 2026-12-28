@@ -146,42 +146,60 @@ export default function AnaSayfa() {
               <div className="stack" style={{ gap: 22 }}>
                 <div className="grid g-2">
                   <div className="panel panel-pad">
-                    <p className="eyebrow">HEDEF İLERLEMESİ</p>
-                    <div className="streak" style={{ margin: "12px 0" }}>
-                      <b>{ozet.enIyiPuan || 0}</b>
-                      <span className="muted">/ {veri.profil.hedefPuan} puan</span>
+                    <div className="between wrap" style={{ marginBottom: 10 }}>
+                      <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Hedef İlerlemesi</h3>
+                      <span className="pill acc">%{ilerleme}</span>
                     </div>
-                    <div className="bar"><i style={{ width: `${ilerleme}%`, background: "linear-gradient(90deg,var(--acc),var(--acc-2))" }} /></div>
-                    <p className="small muted" style={{ marginTop: 10 }}>%{ilerleme} tamamlandı · {bugunKalan === 0 ? "Bugünkü hedefin tamam." : `Bugün ${bugunKalan} soru kaldı.`}</p>
+                    <div className="ogr-donut-wrap">
+                      <svg className="ogr-donut" viewBox="0 0 120 120" aria-label="Hedef ilerleme">
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="#232327" strokeWidth="12" />
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" strokeWidth="12"
+                          strokeDasharray={`${Math.round(327 * ilerleme / 100)} 327`} strokeLinecap="butt" transform="rotate(-90 60 60)" className="ogr-donut-val" />
+                        <text x="60" y="56" textAnchor="middle" className="ogr-donut-big">{ozet.enIyiPuan || 0}</text>
+                        <text x="60" y="74" textAnchor="middle" className="ogr-donut-sm">/ {veri.profil.hedefPuan}</text>
+                      </svg>
+                      <div className="ogr-donut-meta">
+                        <div className="ogr-mini-kart"><span className="small muted">Bugün çözülen</span><b>{ozet.bugunCozulen}</b></div>
+                        <div className="ogr-mini-kart"><span className="small muted">Günlük hedef</span><b>{veri.profil.hedefGunlukSoru}</b></div>
+                        <p className="small muted" style={{ margin: 0 }}>{bugunKalan === 0 ? "Bugünkü hedefin tamam." : `Bugün ${bugunKalan} soru kaldı.`}</p>
+                      </div>
+                    </div>
                   </div>
+
                   <div className="panel panel-pad">
-                    <p className="eyebrow">ÖNERİLER</p>
+                    <div className="between wrap" style={{ marginBottom: 10 }}>
+                      <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Öneriler & Aksiyonlar</h3>
+                    </div>
                     <ul className="ogr-oneri-liste">
                       {zayifDersler.map((d) => (
                         <li key={d.ders}>
                           <span className="ogr-renk-nokta" style={{ background: d.renk }} />
-                          <span><b>{d.ad}</b> — başarı %{d.yuzde}. Bu dersten tekrar çöz.</span>
+                          <span><b>{d.ad}</b> odak alanı — başarı %{d.yuzde}. Bu dersten pratik yap.</span>
                         </li>
                       ))}
                       <li><span className="ogr-renk-nokta" style={{ background: "var(--acc)" }} /><span>Günlük hedefin: <b>{veri.profil.hedefGunlukSoru} soru</b>.</span></li>
                     </ul>
-                    <button type="button" className="btn btn-sm" style={{ marginTop: 14 }} onClick={() => modalAc("rastgele")}>Rastgele Soru Çöz</button>
+                    <div className="row wrap" style={{ marginTop: 16 }}>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => modalAc("uret")}>Otomatik Sınav Oluştur</button>
+                      <button type="button" className="btn btn-sm" onClick={() => modalAc("rastgele")}>Rastgele Soru</button>
+                      <Link href="/banka/" className="btn btn-ghost btn-sm">Konu Testi Çöz</Link>
+                    </div>
                   </div>
                 </div>
 
                 <div className="panel panel-pad">
-                  <div className="between wrap" style={{ marginBottom: 12 }}>
-                    <p className="eyebrow">DERS PERFORMANSI</p>
+                  <div className="between wrap" style={{ marginBottom: 14 }}>
+                    <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Ders Performansı</h3>
                     <button type="button" className="avatar-link" onClick={() => setPanel("dersler")}>Tüm dersler →</button>
                   </div>
-                  <div className="ogr-ders-list">
-                    {dersIstatistik.slice(0, 4).map((d) => (
-                      <div key={d.ders} className="ogr-ders-satir">
-                        <div className="between" style={{ gap: 10 }}>
-                          <b style={{ fontSize: 13 }}>{d.ad}</b>
-                          <span className="small muted">{d.cozulen}/{d.toplam} soru · %{d.yuzde}</span>
+                  <div className="ogr-bar-chart">
+                    {dersIstatistik.map((d) => (
+                      <div key={d.ders} className="ogr-bar-col">
+                        <div className="ogr-bar-track" title={`${d.ad}: %${d.yuzde}`}>
+                          <div className="ogr-bar-fill" style={{ height: `${Math.max(6, d.yuzde)}%`, background: d.renk }} />
                         </div>
-                        <div className="bar" style={{ marginTop: 6 }}><i style={{ width: `${Math.min(100, (d.cozulen / Math.max(1, d.toplam)) * 100)}%`, background: d.renk }} /></div>
+                        <span className="ogr-bar-val">%{d.yuzde}</span>
+                        <span className="ogr-bar-name">{d.ad.replace("T.C. İnkılap Tarihi", "İnkılap").replace("Din Kültürü", "Din")}</span>
                       </div>
                     ))}
                   </div>
@@ -332,8 +350,8 @@ export default function AnaSayfa() {
 
       <section className="tanitim-dersler">
         <div className="tanitim-bolum-baslik">
-          <p className="eyebrow">DERSLER</p>
           <h2 className="h-sec" style={{ marginTop: 10 }}>6 derste tam hazırlık</h2>
+          <p className="small muted" style={{ marginTop: 8, maxWidth: 680 }}>Türkçe’den Fen’e tüm LGS dersleri tek yerde. Konu seç, çöz, ilerlemeni gör.</p>
         </div>
         <div className="tanitim-ders-serit">
           {DERSLER.map((d) => (
@@ -345,22 +363,35 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      <section className="tanitim-cift">
-        <div className="panel panel-pad tanitim-cta-kart">
-          <p className="eyebrow">ÖĞRENCİLER İÇİN</p>
-          <h3 style={{ marginTop: 12, fontSize: 28, fontFamily: "var(--font-display)" }}>Kendi hızında çalış.</h3>
-          <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
-            Deneme çöz, konu çalış, ödevlerini tamamla ve gelişimini analiz et.
-          </p>
-          <Link href="/giris/" className="btn btn-primary" style={{ marginTop: 18 }}>Öğrenci Girişi →</Link>
+      <section className="tanitim-ozellikler">
+        <div className="tanitim-bolum-baslik">
+          <h2 className="h-sec" style={{ marginTop: 10 }}>Nasıl çalışır?</h2>
         </div>
+        <div className="grid g-3">
+          {[
+            { no: "01", b: "Çalış", m: "Konu konu test çöz, çıkmış sorularla pratik yap." },
+            { no: "02", b: "Ölç", m: "Gerçek süreli denemelerle seviyeni gör." },
+            { no: "03", b: "Geliş", m: "Analizleri takip et, eksik konulara odaklan." },
+          ].map((a) => (
+            <div key={a.no} className="panel panel-pad tanitim-ozellik">
+              <div className="tanitim-ozellik-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>{a.no}</div>
+              <h3>{a.b}</h3>
+              <p className="small muted" style={{ marginTop: 8, lineHeight: 1.75 }}>{a.m}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="tanitim-cift tek">
         <div className="panel panel-pad tanitim-cta-kart">
-          <p className="eyebrow">ÖĞRETMENLER İÇİN</p>
-          <h3 style={{ marginTop: 12, fontSize: 28, fontFamily: "var(--font-display)" }}>Sınıfını yönet.</h3>
-          <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
-            Sınıf oluştur, ödev ata, öğrenci ilerlemesini ve eksik konuları takip et.
+          <h3 style={{ marginTop: 4, fontSize: 30, fontFamily: "var(--font-display)" }}>Öğretmenler için güçlü bir panel.</h3>
+          <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8, maxWidth: 640 }}>
+            Sınıf oluştur, ödev ve sınav ata, öğrenci ilerlemesini analiz et, eksik konuları gör ve aksiyon al.
           </p>
-          <Link href="/ogretmen/giris/" className="btn btn-ghost" style={{ marginTop: 18 }}>Öğretmen Paneli →</Link>
+          <div className="row wrap" style={{ marginTop: 18 }}>
+            <Link href="/ogretmen/tanitim/" className="btn btn-primary">Öğretmen Panelini Keşfet →</Link>
+            <Link href="/ogretmen/giris/" className="btn btn-ghost">Öğretmen Girişi</Link>
+          </div>
         </div>
       </section>
 

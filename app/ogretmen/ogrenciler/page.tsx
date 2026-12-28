@@ -196,6 +196,28 @@ export default function OgretmenOgrencilerSayfasi() {
           <p>Farklı bir isim, e-posta veya sınıf filtresi dene.</p>
         </div>
       ) : (
+        <>
+          <div className="panel panel-pad" style={{ marginBottom: 22 }}>
+            <div className="between wrap" style={{ marginBottom: 14, gap: 10 }}>
+              <h3 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)" }}>Sınıf Performans Özeti</h3>
+              <span className="pill acc">{filtreli.length} öğrenci</span>
+            </div>
+            <div className="ogr-bar-chart ogr-bar-chart-compact">
+              {filtreli.slice(0, 12).map((o) => {
+                const yuzde = o.basariYuzde || 0;
+                const renk = yuzde >= 70 ? "var(--green)" : yuzde >= 45 ? "var(--acc)" : "#ff6b6b";
+                return (
+                  <div key={o.id} className="ogr-bar-col">
+                    <div className="ogr-bar-track" title={`${o.ad} ${o.soyad}: %${yuzde}`}>
+                      <div className="ogr-bar-fill" style={{ height: `${Math.max(6, yuzde)}%`, background: renk }} />
+                    </div>
+                    <span className="ogr-bar-val">%{yuzde}</span>
+                    <span className="ogr-bar-name">{o.ad}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         <div className="panel ogt-tablo-panel">
           <div className="ogt-tablo-sar">
             <table className="ogt-tablo">
@@ -282,6 +304,7 @@ export default function OgretmenOgrencilerSayfasi() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {(detay || detayYukleniyor || detayHata) && (

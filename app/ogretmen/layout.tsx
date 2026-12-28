@@ -35,6 +35,7 @@ export default function OgretmenKokLayout({
   const yol = usePathname() || "";
   const router = useRouter();
   const girisSayfasi = yol.startsWith("/ogretmen/giris");
+  const tanitimSayfasi = yol.startsWith("/ogretmen/tanitim");
   const [oturum, setOturum] = useState<OgretmenOturumu | null>(null);
   const [kontrolEdildi, setKontrolEdildi] = useState(false);
   const [menuAcik, setMenuAcik] = useState(false);
@@ -44,12 +45,12 @@ export default function OgretmenKokLayout({
     setOturum(o);
     setKontrolEdildi(true);
     setMenuAcik(false);
-    if (!girisSayfasi && !o) {
+    if (!girisSayfasi && !tanitimSayfasi && !o) {
       router.replace("/ogretmen/giris/");
     }
-  }, [yol, girisSayfasi, router]);
+  }, [yol, girisSayfasi, tanitimSayfasi, router]);
 
-  if (girisSayfasi) {
+  if (girisSayfasi || tanitimSayfasi) {
     return <>{children}</>;
   }
 

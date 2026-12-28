@@ -57,6 +57,21 @@ export default function AnaSayfa() {
   }, []);
 
   useEffect(() => {
+    const els = Array.from(document.querySelectorAll('.panel, .tanitim-ozellik, .ogr-ders-kart, .kpi, .tanitim-mini-kart, .ogr-etkinlik-kart, .tanitim-demo'));
+    els.forEach((el) => el.classList.add('reveal'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('gorundu'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+    // show already visible
+    requestAnimationFrame(() => els.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('gorundu');
+    }));
+    return () => io.disconnect();
+  }, [oturumVar, panel, demoSekme]);
+
+  useEffect(() => {
     const guncelle = () => {
       try {
         const ham = localStorage.getItem("ega.lgs.oracle.session.v1");
@@ -467,23 +482,46 @@ export default function AnaSayfa() {
 
       <section className="tanitim-hero">
         <div className="tanitim-hero-ic">
-          <p className="eyebrow">EGA · LGS HAZIRLIK PLATFORMU</p>
+          <div className="tanitim-canli-rozet"><span className="tanitim-canli-nokta" /> LGS 2026 hazırlığı için canlı platform</div>
           <h1 className="h-hero" style={{ marginTop: 18 }}>
-            LGS&apos;ye <span className="red">gerçek sınavla</span>
+            LGS&apos;de farkı
             <br />
-            hazırlan.
+            <span className="red">akıllı çalışma</span> yaratır.
           </h1>
-          <p className="lead" style={{ marginTop: 20, maxWidth: 680 }}>
-            Çıkmış sorular, konu testleri, deneme simülasyonu, öğretmen ödevleri ve
-            akıllı takip — hepsi tek platformda.
+          <p className="lead" style={{ marginTop: 20, maxWidth: 700 }}>
+            Çıkmış sorular, gerçek süreli denemeler, konu analizi ve öğretmen ödevleri tek panelde.
+            Ne çalışacağını bil, eksiklerini kapat, netlerini yükselt.
           </p>
           <div className="row wrap" style={{ marginTop: 28 }}>
-            <Link href="/giris/" className="btn btn-primary btn-lg">Ücretsiz Başla →</Link>
-            <Link href="/ogretmen/giris/" className="btn btn-ghost btn-lg">Öğretmen Girişi</Link>
+            <Link href="/giris/" className="btn btn-primary btn-lg">Hemen Başla →</Link>
+            <a href="#canli-analiz" className="btn btn-ghost btn-lg">Canlı Analizi İncele</a>
+            <Link href="/ogretmen/tanitim/" className="btn btn-ghost btn-lg">Öğretmen Paneli</Link>
+          </div>
+          <div className="tanitim-hero-guven">
+            <span>✓ Gerçek MEB soruları</span>
+            <span>✓ Akıllı performans takibi</span>
+            <span>✓ Öğretmen & öğrenci paneli</span>
           </div>
         </div>
 
-        <div className="tanitim-hero-kartlar">
+        <div className="tanitim-hero-kartlar tanitim-hero-canli">
+          <div className="tanitim-canli-kart panel panel-pad">
+            <div className="between" style={{ marginBottom: 12 }}>
+              <b style={{ fontFamily: "var(--font-display)" }}>Canlı Analiz Önizleme</b>
+              <span className="pill green">Aktif</span>
+            </div>
+            <div className="tanitim-canli-puan">
+              <span className="tanitim-canli-puan-v">412</span>
+              <span className="small muted">tahmini puan</span>
+            </div>
+            <div className="bar" style={{ marginTop: 12 }}><i style={{ width: "74%" }} /></div>
+            <div className="between small muted" style={{ marginTop: 8 }}><span>Hedef ilerleme</span><span>%74</span></div>
+            <div className="tanitim-canli-mini-grid">
+              <div><span className="small muted">Çözülen</span><b>1.240</b></div>
+              <div><span className="small muted">Doğruluk</span><b>%78</b></div>
+              <div><span className="small muted">Net</span><b>312</b></div>
+            </div>
+          </div>
           <div className="tanitim-mini-kart">
             <b>{BANK.length}</b>
             <span>Soru havuzu</span>
@@ -491,10 +529,6 @@ export default function AnaSayfa() {
           <div className="tanitim-mini-kart">
             <b>{CIKMIS_YILLAR.length}</b>
             <span>Çıkmış deneme yılı</span>
-          </div>
-          <div className="tanitim-mini-kart">
-            <b>6</b>
-            <span>Ders</span>
           </div>
         </div>
       </section>
@@ -530,7 +564,7 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      <section className="tanitim-ozellikler">
+      <section className="tanitim-ozellikler" id="canli-analiz">
         <div className="tanitim-bolum-baslik">
           <h2 className="h-sec" style={{ marginTop: 10 }}>Canlı analiz önizlemesi</h2>
           <p className="small muted" style={{ marginTop: 8, maxWidth: 700 }}>Öğrenci panelinin nasıl çalıştığını giriş yapmadan incele.</p>
@@ -612,6 +646,19 @@ export default function AnaSayfa() {
           <div className="row wrap" style={{ marginTop: 18 }}>
             <Link href="/ogretmen/tanitim/" className="btn btn-primary">Öğretmen Panelini Keşfet →</Link>
             <Link href="/ogretmen/giris/" className="btn btn-ghost">Öğretmen Girişi</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="tanitim-ozellikler">
+        <div className="panel panel-pad tanitim-kapanis">
+          <div>
+            <h2 className="h-sec" style={{ fontSize: "clamp(28px,4vw,44px)" }}>LGS hazırlığını bir üst seviyeye taşı.</h2>
+            <p className="small muted" style={{ marginTop: 10, maxWidth: 640, lineHeight: 1.8 }}>Gerçek sorular, akıllı analiz ve kişisel planla hedef puanına odaklan. Bugün başla.</p>
+          </div>
+          <div className="row wrap">
+            <Link href="/giris/" className="btn btn-primary btn-lg">Ücretsiz Başla →</Link>
+            <Link href="/ogretmen/tanitim/" className="btn btn-ghost btn-lg">Öğretmen Paneli</Link>
           </div>
         </div>
       </section>

@@ -10,10 +10,6 @@ interface Yanit {
   atamalar: OgrenciOdevKaydi[];
 }
 
-/**
- * Öğrenci ana sayfasındaki "ÖDEVLERİM" paneli: öğrencinin atanmış ve
- * tamamlanmış ödevlerini demo sunucudan (`/api/ogrenci/odevler`) çeker.
- */
 export default function OgrenciOdevPanel() {
   const [atamalar, setAtamalar] = useState<OgrenciOdevKaydi[]>([]);
 
@@ -28,35 +24,38 @@ export default function OgrenciOdevPanel() {
     };
   }, []);
 
+  const bekleyen = atamalar.filter((a) => a.durum !== "tamamlandi");
+  const tamamlanan = atamalar.filter((a) => a.durum === "tamamlandi");
+
   if (atamalar.length === 0) {
     return (
-      <div>
-        <p className="eyebrow">ÖDEVLERİM</p>
-        <p className="small muted" style={{ marginTop: 8 }}>
-          Bu ders için atanmamış bir ödev bulunamadı.
-        </p>
+      <div className="ogr-odev-bos">
+        <p className="muted">Şu an atanmış ödevin yok.</p>
+        <p className="small muted" style={{ marginTop: 6 }}>Öğretmenin ödev atadığında burada görünecek.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="eyebrow">ÖDEVLERİM</p>
-      <div className="stack" style={{ gap: 10, marginTop: 8 }}>
-        {atamalar.map((a) => (
-          <div key={a.atamaId} className="panel panel-pad" style={{ padding: 14 }}>
-            <div className="between wrap">
-              <b style={{ fontSize: 14 }}>{a.baslik}</b>
-              <span
-                className={`pill ${a.durum === "tamamlandi" ? "green" : "acc"}`}
-              >
-                {a.durum === "tamamlandi" ? "Tamamlandı" : "Sıra bekliyor"}
+      <div className="ogr-odev-ozet">
+        <div className="ogr-odev-ozet-kart"><b>{bekleyen.length}</b><span>Bekleyen</span></div>
+        <div className="ogr-odev-ozet-kart"><b>{tamamlanan.length}</b><span>Tamamlanan</span></div>
+      </div>
+
+      <div className="stack" style={{ gap: 10, marginTop: 14 }}>
+        {atamalar.slice(0, 6).map((a) => (
+          <div key={a.atamaId} className="ogr-odev-satir">
+            <div style={{ minWidth: 0 }}>
+              <b style={{ fontSize: 14, display: "block" }}>{a.baslik}</b>
+              <span className="small muted">
+                {a.ders || "Genel"} · {a.soruSayisi} soru
+                {a.puan != null ? ` · Puan ${Math.round(a.puan)}` : ""}
               </span>
             </div>
-            <p className="small muted" style={{ margin: "6px 0 0" }}>
-              {a.ders || "—"} · {a.soruSayisi} soru
-              {a.puan != null && ` · %${Math.round((a.puan / 100) * 100)}`}
-            </p>
+            <span className={`pill ${a.durum === "tamamlandi" ? "green" : "acc"}`}>
+              {a.durum === "tamamlandi" ? "Tamamlandı" : "Bekliyor"}
+            </span>
           </div>
         ))}
       </div>

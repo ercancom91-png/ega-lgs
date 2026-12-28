@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const OZELLIKLER = [
-  { ikon: "👥", baslik: "Sınıf ve öğrenci yönetimi", metin: "Sınıflar oluştur, katılım kodu paylaş, öğrencileri tek yerden takip et." },
-  { ikon: "📝", baslik: "Ödev ve sınav atama", metin: "Sınıfa veya seçili öğrencilere ödev/sınav ata, teslimleri izle." },
-  { ikon: "📊", baslik: "Detaylı analiz", metin: "Öğrenci bazlı başarı, net, eksik konu ve ilerleme grafiklerini gör." },
-  { ikon: "💡", baslik: "Aksiyon önerileri", metin: "Düşük performansa göre ödev öner, eksik konuları hedefle." },
+  { ikon: "◉", baslik: "Sınıf ve öğrenci yönetimi", metin: "Sınıflar oluştur, katılım kodu paylaş, öğrencileri tek yerden takip et." },
+  { ikon: "▣", baslik: "Ödev ve sınav atama", metin: "Sınıfa veya seçili öğrencilere ödev/sınav ata, teslimleri izle." },
+  { ikon: "▦", baslik: "Detaylı analiz", metin: "Öğrenci bazlı başarı, net, eksik konu ve ilerleme grafiklerini gör." },
+  { ikon: "◈", baslik: "Aksiyon önerileri", metin: "Düşük performansa göre ödev öner, eksik konuları hedefle." },
 ];
 
 const ADIMLAR = [

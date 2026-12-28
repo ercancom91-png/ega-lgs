@@ -8,13 +8,14 @@ export interface ModalDetay {
   tur: ModalTur;
   uyari?: string;
   hedef?: string;
+  kayit?: boolean;
 }
 
 export const MODAL_OLAY = "ega-modal";
 
-export function modalAc(tur: ModalTur, uyari?: string, hedef?: string) {
+export function modalAc(tur: ModalTur, uyari?: string, hedef?: string, kayit?: boolean) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(
-    new CustomEvent<ModalDetay>(MODAL_OLAY, { detail: { tur, uyari, hedef } })
+    new CustomEvent<ModalDetay>(MODAL_OLAY, { detail: { tur, uyari, hedef, kayit } })
   );
 }

@@ -14,11 +14,18 @@ import { DERS_ADI, DERS_RENK, Ders } from "@/lib/types";
 
 const DERSLER = Object.keys(DERS_ADI) as Ders[];
 
+const IKON = {
+  kitap: (<svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><path d="M5 4.5h10a2 2 0 0 1 2 2V20l-3-2-3 2-3-2-3 2V4.5Z" stroke="var(--acc)" strokeWidth="1.8"/><path d="M8 8h5M8 11h5" stroke="var(--acc)" strokeWidth="1.8"/></svg>),
+  test: (<svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" stroke="var(--acc)" strokeWidth="1.8"/><path d="M8 9h8M8 13h5" stroke="var(--acc)" strokeWidth="1.8"/></svg>),
+  saat: (<svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="var(--acc)" strokeWidth="1.8"/><path d="M12 8v4l3 2" stroke="var(--acc)" strokeWidth="1.8"/></svg>),
+  grafik: (<svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="var(--acc)" strokeWidth="1.8"/></svg>),
+};
+
 const OZELLIKLER = [
-  { ikon: "📚", baslik: "Gerçek Çıkmış Sorular", metin: "2018–2025 MEB LGS soruları ve cevap anahtarlarıyla gerçek sınav provası." },
-  { ikon: "🧪", baslik: "Konu Konu Soru Bankası", metin: "Ders ve konuya göre süz, istediğin kadar soru çöz, eksiklerini gör." },
-  { ikon: "⏱", baslik: "Resmî Süre Simülasyonu", metin: "Sözel ve sayısal oturumları gerçek LGS süreleriyle çöz." },
-  { ikon: "📈", baslik: "Akıllı Takip", metin: "İlerleme, net, hedef puan ve ödev takibini tek ekranda gör." },
+  { ikon: IKON.kitap, baslik: "Gerçek Çıkmış Sorular", metin: "2018–2025 MEB LGS soruları ve cevap anahtarlarıyla gerçek sınav provası." },
+  { ikon: IKON.test, baslik: "Konu Konu Soru Bankası", metin: "Ders ve konuya göre süz, istediğin kadar soru çöz, eksiklerini gör." },
+  { ikon: IKON.saat, baslik: "Resmî Süre Simülasyonu", metin: "Sözel ve sayısal oturumları gerçek LGS süreleriyle çöz." },
+  { ikon: IKON.grafik, baslik: "Akıllı Takip", metin: "İlerleme, net, hedef puan ve ödev takibini tek ekranda gör." },
 ];
 
 type Panel = "ozet" | "dersler" | "odevler" | "etkinlik" | "plan";
@@ -541,8 +548,7 @@ export default function AnaSayfa() {
 
       <section className="tanitim-hero">
         <div className="tanitim-hero-ic">
-          <div className="tanitim-canli-rozet"><span className="tanitim-canli-nokta" /> LGS 2026 hazırlığı için canlı platform</div>
-          <h1 className="h-hero" style={{ marginTop: 18 }}>
+          <h1 className="h-hero" style={{ marginTop: 0 }}>
             LGS&apos;de farkı
             <br />
             <span className="red">akıllı çalışma</span> yaratır.
@@ -552,12 +558,12 @@ export default function AnaSayfa() {
             Ne çalışacağını bil, eksiklerini kapat, netlerini yükselt.
           </p>
           <div className="row wrap" style={{ marginTop: 28 }}>
-            <a href="#canli-analiz" className="btn btn-primary btn-lg">Hemen Başla →</a>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => modalAc("uyelik")}>Hemen Başla →</button>
           </div>
           <div className="tanitim-hero-guven">
-            <span>✓ Gerçek MEB soruları</span>
-            <span>✓ Akıllı performans takibi</span>
-            <span>✓ Öğretmen & öğrenci paneli</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="var(--acc)" strokeWidth="2.2"/></svg>Gerçek MEB soruları</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="var(--acc)" strokeWidth="2.2"/></svg>Akıllı performans takibi</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="var(--acc)" strokeWidth="2.2"/></svg>Öğretmen & öğrenci paneli</span>
           </div>
         </div>
 
@@ -727,7 +733,15 @@ export default function AnaSayfa() {
         <div className="panel panel-pad tanitim-slider">
           <div className="tanitim-slider-ust">
             <div className="tanitim-slider-sol">
-              <div className="tanitim-slider-ikon">{["👥","📝","📊","💡"][demoSekme === "genel" ? 0 : demoSekme === "konu" ? 1 : 2]}</div>
+              <div className="tanitim-slider-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>
+                {demoSekme === "genel" ? (
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 2.5-5 5-5s5 2 5 5M13 20c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="var(--acc)" strokeWidth="1.8"/></svg>
+                ) : demoSekme === "konu" ? (
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M6 4h9l3 3v13H6z" stroke="var(--acc)" strokeWidth="1.8"/><path d="M9 12h6M9 16h4" stroke="var(--acc)" strokeWidth="1.8"/></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="var(--acc)" strokeWidth="1.8"/></svg>
+                )}
+              </div>
               <h3 style={{ margin: "10px 0 0", fontSize: 28, fontFamily: "var(--font-display)" }}>
                 {demoSekme === "genel" ? "Sınıf ve öğrenci yönetimi" : demoSekme === "konu" ? "Ödev ve sınav atama" : "Analiz ve aksiyon önerileri"}
               </h3>
@@ -753,13 +767,36 @@ export default function AnaSayfa() {
       </section>
 
       <section className="tanitim-ozellikler">
+        <div className="tanitim-bolum-baslik">
+          <h2 className="h-sec" style={{ marginTop: 10 }}>Platformda neler var?</h2>
+          <p className="small muted" style={{ marginTop: 8, maxWidth: 700 }}>Tüm araçlar tek yerde. Giriş yaptığında menünden hızlıca erişebilirsin.</p>
+        </div>
+        <div className="tanitim-harita-grid">
+          {[
+            { ikon:"◈", bas:"Dersler", met:"6 derste konu konu çalışma." },
+            { ikon:"◎", bas:"Test Çöz", met:"Konu testi ve rastgele soru." },
+            { ikon:"▣", bas:"MEB Kitapları", met:"Resmî kaynaklara erişim." },
+            { ikon:"◷", bas:"Deneme Başlat", met:"Gerçek süreli LGS denemesi." },
+            { ikon:"▦", bas:"İstatistikler", met:"Net, puan ve gelişim takibi." },
+            { ikon:"◉", bas:"Öğretmen Paneli", met:"Sınıf, ödev ve öğrenci analizi." },
+          ].map((k) => (
+            <div key={k.bas} className="panel panel-pad hover-card tanitim-harita-kart" tabIndex={0}>
+              <div className="tanitim-ozellik-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>{k.ikon}</div>
+              <h3>{k.bas}</h3>
+              <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{k.met}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="tanitim-ozellikler">
         <div className="panel panel-pad tanitim-kapanis">
           <div>
             <h2 className="h-sec" style={{ fontSize: "clamp(28px,4vw,44px)" }}>LGS hazırlığını bir üst seviyeye taşı.</h2>
             <p className="small muted" style={{ marginTop: 10, maxWidth: 640, lineHeight: 1.8 }}>Gerçek sorular, akıllı analiz ve kişisel planla hedef puanına odaklan. Bugün başla.</p>
           </div>
           <div className="row wrap">
-            <a href="#canli-analiz" className="btn btn-primary btn-lg">Ücretsiz Başla →</a>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => window.dispatchEvent(new CustomEvent("ega-modal", { detail: { tur: "uyelik", kayit: true } }))}>Hemen Başla</button>
           </div>
         </div>
       </section>

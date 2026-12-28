@@ -17,6 +17,7 @@ export default function Nav() {
   const router = useRouter();
   const [modal, setModal] = useState<ModalTur | null>(null);
   const [uyelikHedef, setUyelikHedef] = useState<string | undefined>(undefined);
+  const [uyelikKayit, setUyelikKayit] = useState(false);
   const [mobilAcik, setMobilAcik] = useState(false);
   const [profilMenuAcik, setProfilMenuAcik] = useState(false);
   const [testAcik, setTestAcik] = useState(false);
@@ -62,11 +63,13 @@ export default function Nav() {
       if (det.tur === "uyelik") {
         if (aktifOturumAl()) return;
         setUyelikHedef(det.hedef);
+        setUyelikKayit(Boolean((det as any).kayit));
         setModal("uyelik");
         return;
       }
       if (!aktifOturumAl()) {
         setUyelikHedef(undefined);
+        setUyelikKayit(false);
         setModal("uyelik");
         return;
       }
@@ -122,11 +125,12 @@ export default function Nav() {
     setTestAcik(false);
   }, [yol]);
 
-  const modalOnAc = (tur: ModalTur) => {
+  const modalOnAc = (tur: ModalTur, kayit = false) => {
     if (!aktifOturumAl() && tur !== "uyelik") {
       uyelikModaliniAc();
       return;
     }
+    if (tur === "uyelik") setUyelikKayit(kayit);
     setModal(tur);
     setTestAcik(false);
     setMobilAcik(false);
@@ -154,6 +158,7 @@ export default function Nav() {
             </span>
           </Link>
 
+          {kuruldu && oturumVar && (
           <div className="nav-links">
             <Link href="/dersler/" className={`nav-link ${linkAktif("/dersler/") ? "active" : ""}`}>Dersler</Link>
 
@@ -171,12 +176,13 @@ export default function Nav() {
 
             <Link href="/meb/" className={`nav-link ${linkAktif("/meb/") ? "active" : ""}`}>MEB Kitapları</Link>
           </div>
+          )}
 
           <div className="nav-buton">
-            <Link href="/denemeler/" className="nav-cta">Deneme Başlat</Link>
+            {kuruldu && oturumVar && <Link href="/denemeler/" className="nav-cta">Deneme Başlat</Link>}
 
             {kuruldu && !oturumVar && (
-              <button type="button" className="nav-btn" onClick={() => modalOnAc("uyelik")}>Giriş Yap</button>
+              <button type="button" className="nav-cta" onClick={() => modalOnAc("uyelik")}>Üye Ol / Giriş Yap</button>
             )}
 
             {kuruldu && oturumVar && (
@@ -216,13 +222,15 @@ export default function Nav() {
               </div>
             )}
 
+            {kuruldu && oturumVar && (
             <button className="nav-burger" onClick={() => setMobilAcik((o) => !o)} aria-label="Menüyü aç" aria-expanded={mobilAcik}>
               {mobilAcik ? "✕" : "☰"}
             </button>
+            )}
           </div>
         </div>
 
-        {mobilAcik && (
+        {mobilAcik && kuruldu && oturumVar && (
           <div className="nav-mobil" ref={mobilRef}>
             <Link href="/dersler/" className={`nav-mobil-link ${linkAktif("/dersler/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Dersler</Link>
             <Link href="/banka/" className={`nav-mobil-link ${linkAktif("/banka/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Konu Testi</Link>
@@ -248,12 +256,14 @@ export default function Nav() {
       {modal === "uret" && <DenemeUretModal kapat={() => setModal(null)} />}
       {modal === "uyelik" && (
         <GirisKayitModal
+          baslangicMod={uyelikKayit ? "kayit" : "giris"}
           uyari={uyelikHedef ? "Bu bölümü görüntülemek ve işlem yapmak için önce ücretsiz hesap oluştur ya da giriş yap." : undefined}
-          kapat={() => { setModal(null); setUyelikHedef(undefined); }}
+          kapat={() => { setModal(null); setUyelikHedef(undefined); setUyelikKayit(false); }}
           basarili={() => {
             const hedef = uyelikHedef;
             setModal(null);
             setUyelikHedef(undefined);
+            setUyelikKayit(false);
             if (hedef) {
               if (typeof window !== "undefined") window.location.assign(hedef);
               return;

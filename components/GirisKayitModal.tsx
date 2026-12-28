@@ -65,6 +65,12 @@ export default function GirisKayitModal({
     modalKutuRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") kapat(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [kapat]);
+
   const fotoYukle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const dosya = e.target.files?.[0];
     if (!dosya) return;
@@ -204,45 +210,31 @@ export default function GirisKayitModal({
   };
 
   return (
-    <div className="modal-bg giris-modal-kapsam">
-      <div
-        ref={modalKutuRef}
-        className="modal orta kaydir"
-        style={{ maxWidth: 540 }}
-      >
-        <div className="modal-ust">
-          <div className="row" style={{ gap: 10 }}>
-            <span className="eyebrow">ORACLE SQL · ÜYELİK GEREKLİ</span>
+    <div className="modal-bg giris-modal-kapsam" onClick={(e) => { if (e.target === e.currentTarget) kapat(); }}>
+      <div ref={modalKutuRef} className="modal orta kaydir giris-modal-split">
+        <div className="giris-split-sol" aria-hidden="true">
+          <div className="giris-split-marka"><span className="brand-mark">E</span><b>EGA</b></div>
+          <p className="eyebrow" style={{ display:"block", marginTop: 24 }}>LGS HAZIRLIK PLATFORMU</p>
+          <h3 style={{ margin: "10px 0 12px", fontSize: 34, fontFamily: "var(--font-display)", lineHeight: 1.1 }}>Çalışmanı plana dönüştür.</h3>
+          <p className="small muted" style={{ lineHeight: 1.8, maxWidth: 320 }}>Çıkmış sorular, denemeler, analiz ve öğretmen takibi tek hesapta.</p>
+          <div className="giris-split-liste">
+            <div className="giris-split-madde"><span className="giris-split-ikon">◈</span><span>Gerçek MEB soruları ve denemeler</span></div>
+            <div className="giris-split-madde"><span className="giris-split-ikon">▦</span><span>Konu bazlı akıllı analiz</span></div>
+            <div className="giris-split-madde"><span className="giris-split-ikon">◉</span><span>Öğretmen ödev ve takip sistemi</span></div>
           </div>
-          <button
-            type="button"
-            className="modal-kapat"
-            onClick={kapat}
-            aria-label="Kapat"
-          >
-            ✕
-          </button>
+          <div className="giris-split-stat">
+            <div><b>7959+</b><span>Soru</span></div>
+            <div><b>8</b><span>Yıl deneme</span></div>
+            <div><b>6</b><span>Ders</span></div>
+          </div>
         </div>
 
-        {/* Uyarı kutusu */}
-        <div
-          style={{
-            padding: "14px 16px",
-            marginBottom: 18,
-            background: "var(--acc-wash)",
-            borderLeft: "4px solid var(--acc)",
-            borderTop: "1px solid var(--line-2)",
-            borderRight: "1px solid var(--line-2)",
-            borderBottom: "1px solid var(--line-2)",
-          }}
-        >
-          <div style={{ fontWeight: 800, fontSize: 15, color: "var(--acc)" }}>
-            🔒 Üyelik Gerekli
+        <div className="giris-split-sag">
+        <div className="modal-ust">
+          <div className="row" style={{ gap: 10 }}>
+            <span className="eyebrow" style={{ display:"block" }}>HESAP</span>
           </div>
-          <p className="small" style={{ marginTop: 4, color: "var(--text)" }}>
-            {uyari ||
-              "Dersler, sorular, testler ve denemeleri görüntülemek ve çözmek için üye olman gerekir. Giriş yap veya ücretsiz kayıt ol."}
-          </p>
+          <button type="button" className="modal-kapat" onClick={kapat} aria-label="Kapat">✕</button>
         </div>
 
         <div className="auth-tabs" style={{ marginBottom: 16 }}>
@@ -690,6 +682,7 @@ export default function GirisKayitModal({
             </Link>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

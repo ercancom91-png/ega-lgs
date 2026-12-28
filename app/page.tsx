@@ -494,8 +494,6 @@ export default function AnaSayfa() {
           </p>
           <div className="row wrap" style={{ marginTop: 28 }}>
             <Link href="/giris/" className="btn btn-primary btn-lg">Hemen Başla →</Link>
-            <a href="#canli-analiz" className="btn btn-ghost btn-lg">Canlı Analizi İncele</a>
-            <Link href="/ogretmen/tanitim/" className="btn btn-ghost btn-lg">Öğretmen Paneli</Link>
           </div>
           <div className="tanitim-hero-guven">
             <span>✓ Gerçek MEB soruları</span>
@@ -540,10 +538,10 @@ export default function AnaSayfa() {
         </div>
         <div className="grid g-4">
           {OZELLIKLER.map((o) => (
-            <div key={o.baslik} className="panel panel-pad tanitim-ozellik">
+            <div key={o.baslik} className="panel panel-pad tanitim-ozellik hover-card" tabIndex={0}>
               <div className="tanitim-ozellik-ikon">{o.ikon}</div>
               <h3>{o.baslik}</h3>
-              <p className="small muted" style={{ marginTop: 8, lineHeight: 1.75 }}>{o.metin}</p>
+              <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{o.metin}</p>
             </div>
           ))}
         </div>
@@ -628,24 +626,44 @@ export default function AnaSayfa() {
             { no: "02", b: "Ölç", m: "Gerçek süreli denemelerle seviyeni gör." },
             { no: "03", b: "Geliş", m: "Analizleri takip et, eksik konulara odaklan." },
           ].map((a) => (
-            <div key={a.no} className="panel panel-pad tanitim-ozellik">
+            <div key={a.no} className="panel panel-pad tanitim-ozellik hover-card" tabIndex={0}>
               <div className="tanitim-ozellik-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>{a.no}</div>
               <h3>{a.b}</h3>
-              <p className="small muted" style={{ marginTop: 8, lineHeight: 1.75 }}>{a.m}</p>
+              <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{a.m}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="tanitim-cift tek">
-        <div className="panel panel-pad tanitim-cta-kart">
-          <h3 style={{ marginTop: 4, fontSize: 30, fontFamily: "var(--font-display)" }}>Öğretmenler için güçlü bir panel.</h3>
-          <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8, maxWidth: 640 }}>
-            Sınıf oluştur, ödev ve sınav ata, öğrenci ilerlemesini analiz et, eksik konuları gör ve aksiyon al.
-          </p>
-          <div className="row wrap" style={{ marginTop: 18 }}>
-            <Link href="/ogretmen/tanitim/" className="btn btn-primary">Öğretmen Panelini Keşfet →</Link>
-            <Link href="/ogretmen/giris/" className="btn btn-ghost">Öğretmen Girişi</Link>
+      <section className="tanitim-ozellikler">
+        <div className="tanitim-bolum-baslik">
+          <h2 className="h-sec" style={{ marginTop: 10 }}>Öğretmen paneli</h2>
+          <p className="small muted" style={{ marginTop: 8, maxWidth: 680 }}>Sınıfını yönetmek için ihtiyacın olan her şey tek panelde.</p>
+        </div>
+        <div className="panel panel-pad tanitim-slider">
+          <div className="tanitim-slider-ust">
+            <div className="tanitim-slider-sol">
+              <div className="tanitim-slider-ikon">{["👥","📝","📊","💡"][demoSekme === "genel" ? 0 : demoSekme === "konu" ? 1 : 2]}</div>
+              <h3 style={{ margin: "10px 0 0", fontSize: 28, fontFamily: "var(--font-display)" }}>
+                {demoSekme === "genel" ? "Sınıf ve öğrenci yönetimi" : demoSekme === "konu" ? "Ödev ve sınav atama" : "Analiz ve aksiyon önerileri"}
+              </h3>
+              <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8, maxWidth: 620 }}>
+                {demoSekme === "genel"
+                  ? "Sınıflar oluştur, katılım kodu paylaş, öğrencileri tek yerden takip et."
+                  : demoSekme === "konu"
+                  ? "Sınıfa veya seçili öğrencilere kişiselleştirilmiş ödev ve sınav ata, teslimleri izle."
+                  : "Öğrenci bazlı başarı, net ve eksik konuları gör; otomatik plan önerileriyle aksiyon al."}
+              </p>
+              <div className="row wrap" style={{ marginTop: 18 }}>
+                <Link href="/ogretmen/tanitim/" className="btn btn-primary">Paneli Keşfet →</Link>
+                <Link href="/ogretmen/giris/" className="btn btn-ghost">Öğretmen Girişi</Link>
+              </div>
+            </div>
+            <div className="tanitim-slider-sag">
+              <button type="button" className={`tanitim-slide-btn ${demoSekme==="genel"?"on":""}`} onClick={()=>setDemoSekme("genel")}><span>01</span><b>Sınıf Yönetimi</b></button>
+              <button type="button" className={`tanitim-slide-btn ${demoSekme==="konu"?"on":""}`} onClick={()=>setDemoSekme("konu")}><span>02</span><b>Ödev & Sınav</b></button>
+              <button type="button" className={`tanitim-slide-btn ${demoSekme==="deneme"?"on":""}`} onClick={()=>setDemoSekme("deneme")}><span>03</span><b>Analiz & Öneri</b></button>
+            </div>
           </div>
         </div>
       </section>
@@ -658,7 +676,6 @@ export default function AnaSayfa() {
           </div>
           <div className="row wrap">
             <Link href="/giris/" className="btn btn-primary btn-lg">Ücretsiz Başla →</Link>
-            <Link href="/ogretmen/tanitim/" className="btn btn-ghost btn-lg">Öğretmen Paneli</Link>
           </div>
         </div>
       </section>

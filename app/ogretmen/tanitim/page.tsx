@@ -70,10 +70,10 @@ export default function OgretmenTanitimPage() {
           </div>
           <div className="grid g-4">
             {OZELLIKLER.map((o) => (
-              <div key={o.baslik} className="panel panel-pad tanitim-ozellik">
+              <div key={o.baslik} className="panel panel-pad tanitim-ozellik hover-card" tabIndex={0}>
                 <div className="tanitim-ozellik-ikon">{o.ikon}</div>
                 <h3>{o.baslik}</h3>
-                <p className="small muted" style={{ marginTop: 8, lineHeight: 1.75 }}>{o.metin}</p>
+                <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{o.metin}</p>
               </div>
             ))}
           </div>
@@ -85,10 +85,10 @@ export default function OgretmenTanitimPage() {
           </div>
           <div className="grid g-3">
             {ADIMLAR.map((a) => (
-              <div key={a.no} className="panel panel-pad tanitim-ozellik">
+              <div key={a.no} className="panel panel-pad tanitim-ozellik hover-card" tabIndex={0}>
                 <div className="tanitim-ozellik-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>{a.no}</div>
                 <h3>{a.baslik}</h3>
-                <p className="small muted" style={{ marginTop: 8, lineHeight: 1.75 }}>{a.metin}</p>
+                <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{a.metin}</p>
               </div>
             ))}
           </div>

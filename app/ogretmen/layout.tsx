@@ -11,10 +11,11 @@ import {
 
 const MENU = [
   { href: "/ogretmen/", ad: "Genel Bakış", ikon: "▦" },
-  { href: "/ogretmen/ogrenciler/", ad: "Öğrenciler", ikon: "👥" },
-  { href: "/ogretmen/siniflar/", ad: "Sınıflar & Gruplar", ikon: "🏫" },
-  { href: "/ogretmen/odevler/", ad: "Ödevler", ikon: "📋" },
-  { href: "/ogretmen/profil/", ad: "Profil", ikon: "⚙" },
+  { href: "/ogretmen/ogrenciler/", ad: "Öğrenciler", ikon: "◉" },
+  { href: "/ogretmen/siniflar/", ad: "Sınıflar & Gruplar", ikon: "▣" },
+  { href: "/ogretmen/odevler/", ad: "Ödevler", ikon: "☰" },
+  { href: "/ogretmen/odevler/olustur/", ad: "Ödev Oluştur", ikon: "＋" },
+  { href: "/ogretmen/profil/", ad: "Profil", ikon: "◎" },
 ];
 
 function menuAktif(yol: string, href: string): boolean {
@@ -85,9 +86,7 @@ export default function OgretmenKokLayout({
               <Link
                 key={m.href}
                 href={m.href}
-                className={`ogt-menu-link ${menuAktif(yol, m.href) ? "aktif" : ""} ${
-                  m.href.endsWith("/olustur/") ? "vurgu" : ""
-                }`}
+                className={`ogt-menu-link ${menuAktif(yol, m.href) ? "aktif" : ""}`}
               >
                 <span aria-hidden>{m.ikon}</span>
                 <span>{m.ad}</span>
@@ -96,9 +95,7 @@ export default function OgretmenKokLayout({
           </nav>
 
           <div className="ogt-ust-sag">
-            <Link href="/" className="ogt-site-link" title="Öğrenci sitesine dön">
-              ↗ Siteye dön
-            </Link>
+
             <span className="ogt-kullanici" title={o.eposta}>
               <span className="ogt-avatar">
                 {o.foto ? (

@@ -832,18 +832,18 @@ button.ders-card { width: 100%; text-align: left; color: inherit; }
 
 .q-figure {
   margin: 14px 0 18px;
-  padding: 16px;
+  padding: 14px;
   background: #ffffff;
   border: 2px solid var(--line-2);
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
   display: flex;
   justify-content: center;
-  align-items: center;
-  overflow-x: auto;
+  align-items: flex-start;
+  overflow: auto;
 }
 .q-figure img {
-  max-width: min(100%, 660px);
-  max-height: 430px;
+  max-width: 100%;
+  max-height: min(78vh, 860px);
   width: auto;
   height: auto;
   display: block;
@@ -4640,3 +4640,17 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9;
   filter: drop-shadow(0 0 18px rgba(255,212,0,.08));
 }
+
+/* ========================= GORSEL / BOYUT DUZENI ========================= */
+.q-figure, .q-figure img, .q-table-wrap { max-width: 100%; overflow: visible; }
+.q-figure img { display: block; height: auto; }
+.sekil-wrap svg, .q .sekil-wrap svg { overflow: visible; }
+
+/* sayfa boyutları anasayfa ile uyumlu */
+.shell { max-width: 1360px; margin: 0 auto; padding: 24px 24px 40px; }
+.home-wide { max-width: 100%; margin: 0; padding: 0; }
+@media (max-width: 640px) { .shell { padding: 18px 14px 32px; } }
+
+
+.q-figure-link{display:block; max-width:100%; cursor:zoom-in;}
+.sayfa{width:100%;}

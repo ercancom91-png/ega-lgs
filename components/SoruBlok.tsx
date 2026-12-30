@@ -209,10 +209,12 @@ export default function SoruBlok({
             if (s.id === soru.dogru) sinif += " ok";
             else if (s.id === secim) sinif += " no";
           } else if (s.id === secim) sinif += " sel";
-          const etiket =
-            s.text.trim() === "[görsel]"
-              ? `${s.id} Seçeneği`
-              : s.text;
+          let temiz = (s.text || "").replace(/\s+/g, " ").trim();
+          if (s.id === "A" && /[B-D]\)\s+/.test(temiz) && temiz.length > 120) {
+            const cut = temiz.split(/\s+[B-D]\)\s+/)[0].trim();
+            if (cut.length >= 10) temiz = cut;
+          }
+          const etiket = temiz === "[görsel]" ? `${s.id} Seçeneği` : temiz;
           return (
             <button
               key={s.id}

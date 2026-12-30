@@ -151,23 +151,14 @@ export default function Nav() {
       <nav className="nav">
         <div className="nav-in">
           <Link href="/" className="brand" title="Ana sayfa" aria-label="EGA ana sayfa">
-            <span className="brand-mark brand-mark-board" aria-hidden="true">
-              <span className="brand-board-inner">E</span>
-            </span>
+            <span className="brand-mark brand-mark-kare" aria-hidden="true">E</span>
             <span className="brand-txt">
               <strong>EGA</strong>
               <span>LGS Hazırlık</span>
             </span>
           </Link>
 
-          {kuruldu && !oturumVar ? (
-          <div className="nav-links nav-links-misafir">
-            <a href="#canli-analiz" className="nav-link">Canlı Analiz</a>
-            <a href="#ozellikler" className="nav-link">Özellikler</a>
-            <Link href="/ogretmen/" className="nav-link">Öğretmen Paneli</Link>
-            <a href="#sss" className="nav-link">S.S.S.</a>
-          </div>
-          ) : kuruldu && oturumVar ? (
+          {kuruldu && oturumVar ? (
           <div className="nav-links">
             <Link href="/dersler/" className={`nav-link ${linkAktif("/dersler/") ? "active" : ""}`}>Dersler</Link>
 
@@ -241,10 +232,6 @@ export default function Nav() {
 
         {mobilAcik && kuruldu && !oturumVar && (
           <div className="nav-mobil" ref={mobilRef}>
-            <a href="#canli-analiz" className={`nav-mobil-link ${yol==="/" ? "" : ""}`} onClick={()=>setMobilAcik(false)}>Canlı Analiz</a>
-            <a href="#ozellikler" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>Özellikler</a>
-            <Link href="/ogretmen/" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>Öğretmen Paneli</Link>
-            <a href="#sss" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>S.S.S.</a>
             <button type="button" className="nav-mobil-link nav-mobil-btn" onClick={()=>{ setMobilAcik(false); modalOnAc("uyelik"); }}>Üye Ol / Giriş Yap</button>
           </div>
         )}

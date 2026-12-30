@@ -78,9 +78,7 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
         <div className="footer-ic">
           <div className="footer-marka">
             <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
-              <span className="brand-mark brand-mark-board" aria-hidden="true">
-                <span className="brand-board-inner">E</span>
-              </span>
+              <span className="brand-mark brand-mark-kare" aria-hidden="true">E</span>
               <div>
                 <b style={{ fontFamily:"var(--font-display)", fontSize:26, display:"block", lineHeight:1, color:"#FFD400" }}>EGA</b>
                 <span className="small" style={{color:"#B8B8BE"}}>LGS Hazırlık Platformu</span>

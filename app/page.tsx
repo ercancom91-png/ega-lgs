@@ -596,9 +596,29 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      <section className="tanitim-ozellikler">
+      <section className="tanitim-ogretmen-cta" id="ogretmen-paneli">
+        <div className="panel panel-pad tanitim-ogretmen-cta-ic">
+          <div className="tanitim-ogretmen-cta-sol">
+            <p className="eyebrow">ÖĞRETMENLER İÇİN</p>
+            <h2 className="h-sec" style={{ marginTop: 10, fontSize: "clamp(28px,4vw,44px)" }}>Sınıfını tek panelden yönet.</h2>
+            <p className="small muted" style={{ marginTop: 12, lineHeight: 1.9, maxWidth: 640 }}>
+              Öğrenci ilerlemesini izle, ödev ve deneme ata, sınıf performansını tek ekranda gör. EGA öğretmen paneli, öğretmenlerin ikinci çalışma alanı.
+            </p>
+            <div className="row wrap" style={{ marginTop: 20, gap: 12 }}>
+              <Link href="/ogretmen/" className="btn btn-primary btn-lg">Öğretmen Ana Sayfasına Git →</Link>
+              <button type="button" className="btn btn-ghost" onClick={() => modalAc("uyelik")}>Öğretmen Girişi</button>
+            </div>
+          </div>
+          <div className="tanitim-ogretmen-cta-sag">
+            <div className="tanitim-ogretmen-mini"><span>▦</span><div><b>Sınıf Analizi</b><small>Canlı ilerleme görünümü</small></div></div>
+            <div className="tanitim-ogretmen-mini"><span>☰</span><div><b>Ödev & Deneme</b><small>Dakikalar içinde atama</small></div></div>
+            <div className="tanitim-ogretmen-mini"><span>◉</span><div><b>Öğrenci Takibi</b><small>Kişiye özel görünürlük</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="tanitim-ozellikler" id="ozellikler">
         <div className="tanitim-bolum-baslik">
-          <p className="eyebrow">PLATFORM</p>
           <h2 className="h-sec" style={{ marginTop: 10 }}>Neler sunuyor?</h2>
         </div>
         <div className="grid g-4">
@@ -656,34 +676,38 @@ export default function AnaSayfa() {
               ))}
             </div>
             {demoSekme === "genel" && (
-              <div>
-                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Öğrencinin genel durumunu tek bakışta gör: başarı oranı, tahmini puan ve hedefe kalan mesafe.</p>
+              <div className="tanitim-demo-icerik">
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.8 }}>Öğrencinin genel durumunu tek ekranda gör. Başarı oranı, tahmini puan ve hedefe kalan mesafe aynı anda takip edilir.</p>
                 <div className="grid g-2">
-                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Genel başarı</span><b style={{fontSize:28,marginTop:6}}>%74</b><div className="bar" style={{marginTop:10}}><i style={{width:"74%"}}/></div></div>
-                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Tahmini puan</span><b style={{fontSize:28,marginTop:6}}>412</b><span className="small muted" style={{marginTop:8,display:"block"}}>Hedefe 38 puan kaldı</span></div>
+                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Genel başarı</span><b style={{fontSize:30,marginTop:6}}>%74</b><div className="bar" style={{marginTop:10}}><i style={{width:"74%"}}/></div><span className="small muted" style={{marginTop:8,display:"block"}}>Son 30 günde +6 puan</span></div>
+                  <div className="ogr-etkinlik-kart" style={{textAlign:"left"}}><span className="small muted">Tahmini LGS puanı</span><b style={{fontSize:30,marginTop:6}}>412</b><span className="small muted" style={{marginTop:8,display:"block"}}>Hedef 450 · kalan 38 puan</span></div>
+                </div>
+                <div className="tanitim-demo-metrik" style={{marginTop:12}}>
+                  <span><b>1.240</b> çözülen soru</span><span><b>312</b> net</span><span><b>12</b> deneme</span>
                 </div>
               </div>
             )}
             {demoSekme === "konu" && (
-              <div>
-                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Hangi konuda eksik olduğunu net gör. Sistem zayıf konuları öne çıkarır.</p>
+              <div className="tanitim-demo-icerik">
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.8 }}>Hangi konuda eksik olduğunu net gör. Sistem zayıf konuları kırmızıyla öne çıkarır, güçlü konuları yeşille işaretler.</p>
                 <div className="stack" style={{gap:10}}>
-                  {[["Matematik - Cebirsel İfadeler",42,"#ff6b6b"],["Fen - Basınç",58,"#ffd400"],["Türkçe - Paragraf",81,"#5fd38d"]].map(([ad,yuzde,renk])=> (
+                  {[["Matematik · Cebirsel İfadeler",42,"#ff6b6b","Öncelik: yüksek"],["Fen Bilimleri · Basınç",58,"#ffd400","Tekrar önerilir"],["Türkçe · Paragraf",81,"#5fd38d","Güçlü konu"]].map(([ad,yuzde,renk,not])=> (
                     <div key={String(ad)}>
-                      <div className="between" style={{gap:10}}><span className="small">{ad}</span><b className="small">%{yuzde as number}</b></div>
+                      <div className="between" style={{gap:10}}><span className="small">{ad}</span><span className="small muted">{String(not)}</span><b className="small">%{yuzde as number}</b></div>
                       <div className="bar" style={{marginTop:6}}><i style={{width:`${yuzde}%`, background:String(renk)}}/></div>
                     </div>
                   ))}
                 </div>
+                <p className="small muted" style={{marginTop:12}}>Öneri: Bugün “Cebirsel İfadeler” konu testinden 15 soru çöz.</p>
               </div>
             )}
             {demoSekme === "deneme" && (
-              <div>
-                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.7 }}>Deneme sonuçlarının zaman içindeki gelişimini takip et.</p>
-                <div className="ogr-bar-chart" style={{minHeight:180}}>
+              <div className="tanitim-demo-icerik">
+                <p className="small muted" style={{ marginBottom: 12, lineHeight: 1.8 }}>Deneme sonuçlarının zaman içindeki gelişimini takip et. Her deneme sonrası net ve puan grafiği güncellenir.</p>
+                <div className="ogr-bar-chart" style={{minHeight:170}}>
                   {[280,320,345,368,392,412].map((p,i)=> (
                     <div key={i} className="ogr-bar-col">
-                      <div className="ogr-bar-track" style={{height:140}}>
+                      <div className="ogr-bar-track" style={{height:130}}>
                         <div className="ogr-bar-fill" style={{height:`${Math.round((p/500)*100)}%`, background:"var(--acc)"}}/>
                       </div>
                       <span className="ogr-bar-val">{p}</span>
@@ -691,6 +715,7 @@ export default function AnaSayfa() {
                     </div>
                   ))}
                 </div>
+                <p className="small muted" style={{marginTop:10}}>Son 6 denemede +132 puan artış. En iyi performans: 412 puan.</p>
               </div>
             )}
           </div>
@@ -727,47 +752,6 @@ export default function AnaSayfa() {
 
       <section className="tanitim-ozellikler">
         <div className="tanitim-bolum-baslik">
-          <h2 className="h-sec" style={{ marginTop: 10 }}>Öğretmen paneli</h2>
-          <p className="small muted" style={{ marginTop: 8, maxWidth: 680 }}>Sınıfını yönetmek için ihtiyacın olan her şey tek panelde.</p>
-        </div>
-        <div className="panel panel-pad tanitim-slider">
-          <div className="tanitim-slider-ust">
-            <div className="tanitim-slider-sol">
-              <div className="tanitim-slider-ikon" style={{ color: "var(--acc)", fontFamily: "var(--font-display)", fontWeight: 800 }}>
-                {demoSekme === "genel" ? (
-                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 2.5-5 5-5s5 2 5 5M13 20c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-                ) : demoSekme === "konu" ? (
-                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M6 4h9l3 3v13H6z" stroke="var(--acc)" strokeWidth="1.8"/><path d="M9 12h6M9 16h4" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-                )}
-              </div>
-              <h3 style={{ margin: "10px 0 0", fontSize: 28, fontFamily: "var(--font-display)" }}>
-                {demoSekme === "genel" ? "Sınıf ve öğrenci yönetimi" : demoSekme === "konu" ? "Ödev ve sınav atama" : "Analiz ve aksiyon önerileri"}
-              </h3>
-              <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8, maxWidth: 620 }}>
-                {demoSekme === "genel"
-                  ? "Sınıflar oluştur, katılım kodu paylaş, öğrencileri tek yerden takip et."
-                  : demoSekme === "konu"
-                  ? "Sınıfa veya seçili öğrencilere kişiselleştirilmiş ödev ve sınav ata, teslimleri izle."
-                  : "Öğrenci bazlı başarı, net ve eksik konuları gör; otomatik plan önerileriyle aksiyon al."}
-              </p>
-              <div className="row wrap" style={{ marginTop: 18 }}>
-                <Link href="/ogretmen/tanitim/" className="btn btn-primary">Paneli Keşfet →</Link>
-                <button type="button" className="btn btn-ghost" onClick={() => modalAc("uyelik")}>Öğretmen Girişi</button>
-              </div>
-            </div>
-            <div className="tanitim-slider-sag">
-              <button type="button" className={`tanitim-slide-btn ${demoSekme==="genel"?"on":""}`} onClick={()=>setDemoSekme("genel")}><span>01</span><b>Sınıf Yönetimi</b></button>
-              <button type="button" className={`tanitim-slide-btn ${demoSekme==="konu"?"on":""}`} onClick={()=>setDemoSekme("konu")}><span>02</span><b>Ödev & Sınav</b></button>
-              <button type="button" className={`tanitim-slide-btn ${demoSekme==="deneme"?"on":""}`} onClick={()=>setDemoSekme("deneme")}><span>03</span><b>Analiz & Öneri</b></button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="tanitim-ozellikler">
-        <div className="tanitim-bolum-baslik">
           <h2 className="h-sec" style={{ marginTop: 10 }}>Platformda neler var?</h2>
           <p className="small muted" style={{ marginTop: 8, maxWidth: 700 }}>Tüm araçlar tek yerde. Giriş yaptığında menünden hızlıca erişebilirsin.</p>
         </div>
@@ -785,6 +769,25 @@ export default function AnaSayfa() {
               <h3>{k.bas}</h3>
               <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{k.met}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="tanitim-ozellikler" id="sss">
+        <div className="tanitim-bolum-baslik">
+          <h2 className="h-sec" style={{ marginTop: 10 }}>Sık sorulan sorular</h2>
+        </div>
+        <div className="tanitim-sss">
+          {[
+            ["EGA ücretsiz mi?","EGA'daki temel hazırlık araçları ve deneme/soru içerikleri öğrencilerin kullanımına açıktır. Üyelikle ilerleme kaydedilir."],
+            ["Sorular gerçek mi?","Sorular MEB çıkmış sınavları ve müfredata uygun kazanım odaklı kaynaklardan hazırlanır."],
+            ["Öğretmen panelinde ne yapabilirim?","Sınıf oluşturabilir, öğrenci ilerlemesini izleyebilir, ödev ve deneme atayabilirsiniz."],
+            ["İlerlemem kaydediliyor mu?","Evet. Giriş yaptığınızda çözülen sorular, deneme sonuçları ve ödev durumu hesabınıza kaydedilir."],
+          ].map(([s,c])=>(
+            <details key={s} className="tanitim-sss-item">
+              <summary>{s}</summary>
+              <p className="small muted">{c}</p>
+            </details>
           ))}
         </div>
       </section>

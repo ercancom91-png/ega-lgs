@@ -4611,3 +4611,65 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
   .ogt-icerik{grid-column:2;max-width:none;padding:28px 28px 40px;}
   .ogt-alt{grid-column:2;max-width:none;padding:18px 28px 28px;}
 }
+
+/* ========================= GUEST NAV + LOGO GLOW ========================= */
+.brand-mark-glow{ background: transparent !important; border: 0 !important; box-shadow: none !important; width: 42px; height: 42px; padding: 0; }
+.brand-mark-glow svg{ display:block; filter: drop-shadow(0 0 10px rgba(255,212,0,.45)); transition: filter .2s ease, transform .2s ease; }
+.brand:hover .brand-mark-glow svg{ filter: drop-shadow(0 0 18px rgba(255,212,0,.75)); transform: scale(1.04); }
+.nav-links-misafir .nav-link{ color: var(--muted); }
+.nav-links-misafir .nav-link:hover{ color: var(--acc); }
+.nav-cta{ transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.nav-cta:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,212,0,.18); }
+
+/* Marquee hover pause */
+.eg-kayan:hover .eg-kayan-track{ animation-play-state: paused; }
+
+/* ========================= OGRETMEN CTA (HERO ALTI) ========================= */
+.tanitim-ogretmen-cta-ic{ display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.7fr); gap: 28px; align-items:center; }
+.tanitim-ogretmen-cta-sag{ display:grid; gap: 12px; }
+.tanitim-ogretmen-mini{ display:flex; gap:14px; align-items:flex-start; padding:14px 16px; border:1px solid var(--line); background: rgba(255,255,255,.02); }
+.tanitim-ogretmen-mini span{ color: var(--acc); font-size:18px; line-height:1; margin-top:2px; }
+.tanitim-ogretmen-mini b{ display:block; font-size:14px; color:var(--text); }
+.tanitim-ogretmen-mini small{ display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+.tanitim-demo-metrik{ display:flex; gap:16px; flex-wrap:wrap; color:var(--muted); font-size:13px; }
+.tanitim-demo-metrik b{ color:var(--text); margin-right:4px; }
+.tanitim-demo-icerik{ animation: fadeUp .28s ease; }
+
+/* ========================= SSS ========================= */
+.tanitim-sss{ display:grid; gap:10px; }
+.tanitim-sss-item{ border:1px solid var(--line); background: var(--panel); padding: 0; }
+.tanitim-sss-item summary{ padding: 16px 18px; cursor:pointer; font-weight:700; color:var(--text); list-style:none; }
+.tanitim-sss-item summary::-webkit-details-marker{ display:none; }
+.tanitim-sss-item[open] summary{ border-bottom:1px solid var(--line); color: var(--acc); }
+.tanitim-sss-item p{ padding: 14px 18px 18px; line-height:1.8; margin:0; }
+
+/* ========================= SARI FOOTER ========================= */
+.footer.footer-sari{
+  background:
+    radial-gradient(circle at 1px 1px, rgba(15,23,42,.06) 1px, transparent 1px),
+    linear-gradient(180deg, #FFD84A 0%, #FFD400 100%);
+  background-size: 18px 18px, auto;
+  border-top: 0;
+  color:#0F172A;
+  padding: 40px 0 18px;
+}
+.footer.footer-sari .footer-ic{ grid-template-columns: minmax(0,1.1fr) repeat(3, minmax(0,.55fr)); gap: 28px; }
+.footer.footer-sari .footer-baslik{ color:#0F172A; font-size:14px; margin-bottom:10px; }
+.footer.footer-sari .footer-kolon a,
+.footer.footer-sari .footer-link-btn{ color:#1E293B; font-size:14px; text-decoration:none; }
+.footer.footer-sari .footer-kolon a:hover,
+.footer.footer-sari .footer-link-btn:hover{ color:#0F172A; text-decoration:underline; text-underline-offset:4px; transform:none; }
+.footer-link-btn{ background:transparent; border:0; padding:0; text-align:left; cursor:pointer; font:inherit; }
+.footer.footer-sari .footer-alt{ border-top:1px solid rgba(15,23,42,.18); color:#1E293B; }
+.footer.footer-sari .footer-alt .small{ color:#1E293B; }
+.footer.footer-sari .footer-yukari{ border-color: rgba(15,23,42,.28); color:#0F172A; background: rgba(255,255,255,.25); }
+.footer.footer-sari .footer-yukari:hover{ background: rgba(255,255,255,.45); transform: translateY(-2px); }
+
+@media (max-width: 980px){
+  .tanitim-ogretmen-cta-ic{ grid-template-columns: 1fr; }
+  .footer.footer-sari .footer-ic{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 640px){
+  .footer.footer-sari .footer-ic{ grid-template-columns: 1fr; }
+  .tanitim-demo-metrik{ gap:10px; }
+}

@@ -150,15 +150,42 @@ export default function Nav() {
     <>
       <nav className="nav">
         <div className="nav-in">
-          <Link href="/" className="brand" title="Ana sayfa">
-            <span className="brand-mark">E</span>
+          <Link href="/" className="brand" title="Ana sayfa" aria-label="EGA ana sayfa">
+            <span className="brand-mark brand-mark-glow" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
+                <defs>
+                  <radialGradient id="egGlow" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stopColor="#FFF3A3" />
+                    <stop offset="55%" stopColor="#FFD400" />
+                    <stop offset="100%" stopColor="#D9A800" />
+                  </radialGradient>
+                  <filter id="egGlowF" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="2.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <circle cx="20" cy="20" r="16" fill="rgba(255,212,0,0.10)" />
+                <circle cx="20" cy="20" r="12.5" stroke="rgba(255,212,0,0.35)" strokeWidth="1" />
+                <text x="20" y="26" textAnchor="middle" fontSize="24" fontFamily="Space Grotesk, Inter, sans-serif" fontWeight="800" fill="url(#egGlow)" filter="url(#egGlowF)">e</text>
+              </svg>
+            </span>
             <span className="brand-txt">
               <strong>EGA</strong>
               <span>LGS Hazırlık</span>
             </span>
           </Link>
 
-          {kuruldu && oturumVar && (
+          {kuruldu && !oturumVar ? (
+          <div className="nav-links nav-links-misafir">
+            <a href="#canli-analiz" className="nav-link">Canlı Analiz</a>
+            <a href="#ozellikler" className="nav-link">Özellikler</a>
+            <Link href="/ogretmen/" className="nav-link">Öğretmen Paneli</Link>
+            <a href="#sss" className="nav-link">S.S.S.</a>
+          </div>
+          ) : kuruldu && oturumVar ? (
           <div className="nav-links">
             <Link href="/dersler/" className={`nav-link ${linkAktif("/dersler/") ? "active" : ""}`}>Dersler</Link>
 
@@ -176,7 +203,7 @@ export default function Nav() {
 
             <Link href="/meb/" className={`nav-link ${linkAktif("/meb/") ? "active" : ""}`}>MEB Kitapları</Link>
           </div>
-          )}
+          ) : null}
 
           <div className="nav-buton">
             {kuruldu && oturumVar && <Link href="/denemeler/" className="nav-cta">Deneme Başlat</Link>}
@@ -222,7 +249,7 @@ export default function Nav() {
               </div>
             )}
 
-            {kuruldu && oturumVar && (
+            {kuruldu && (
             <button className="nav-burger" onClick={() => setMobilAcik((o) => !o)} aria-label="Menüyü aç" aria-expanded={mobilAcik}>
               {mobilAcik ? "✕" : "☰"}
             </button>
@@ -230,6 +257,15 @@ export default function Nav() {
           </div>
         </div>
 
+        {mobilAcik && kuruldu && !oturumVar && (
+          <div className="nav-mobil" ref={mobilRef}>
+            <a href="#canli-analiz" className={`nav-mobil-link ${yol==="/" ? "" : ""}`} onClick={()=>setMobilAcik(false)}>Canlı Analiz</a>
+            <a href="#ozellikler" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>Özellikler</a>
+            <Link href="/ogretmen/" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>Öğretmen Paneli</Link>
+            <a href="#sss" className="nav-mobil-link" onClick={()=>setMobilAcik(false)}>S.S.S.</a>
+            <button type="button" className="nav-mobil-link nav-mobil-btn" onClick={()=>{ setMobilAcik(false); modalOnAc("uyelik"); }}>Üye Ol / Giriş Yap</button>
+          </div>
+        )}
         {mobilAcik && kuruldu && oturumVar && (
           <div className="nav-mobil" ref={mobilRef}>
             <Link href="/dersler/" className={`nav-mobil-link ${linkAktif("/dersler/") ? "active" : ""}`} onClick={() => setMobilAcik(false)}>Dersler</Link>

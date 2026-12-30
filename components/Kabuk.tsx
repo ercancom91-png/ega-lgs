@@ -74,70 +74,62 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
           <span aria-hidden="true">EGA · LGS HAZIRLIK PLATFORMU · ÇIKMIŞ DENEMELER 2018-2025 · ÖĞRETMEN PANELİ · ÖDEV TAKİBİ · PERFORMANS ANALİZİ · </span>
         </div>
       </div>
-      <footer className="footer footer-yeni">
-        <div className="footer-glow" aria-hidden="true" />
+      <footer className="footer footer-yeni footer-sari">
         <div className="footer-ic">
           <div className="footer-marka">
-            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:12 }}>
-              <span className="brand-mark" style={{ width:38, height:38, fontSize:20 }}>E</span>
+            <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
+              <span className="brand-mark brand-mark-glow" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="42" height="42" fill="none">
+                  <defs>
+                    <radialGradient id="egGlowFtr" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stopColor="#FFF3A3" />
+                      <stop offset="55%" stopColor="#FFD400" />
+                      <stop offset="100%" stopColor="#D9A800" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="20" cy="20" r="16" fill="rgba(15,23,42,0.08)" />
+                  <text x="20" y="26" textAnchor="middle" fontSize="24" fontFamily="Space Grotesk, Inter, sans-serif" fontWeight="800" fill="url(#egGlowFtr)">e</text>
+                </svg>
+              </span>
               <div>
-                <b style={{ fontFamily:"var(--font-display)", fontSize:24, display:"block", lineHeight:1 }}>EGA</b>
-                <span className="small muted">LGS Hazırlık Platformu</span>
+                <b style={{ fontFamily:"var(--font-display)", fontSize:26, display:"block", lineHeight:1, color:"#0F172A" }}>EGA</b>
+                <span className="small" style={{color:"#334155"}}>LGS Hazırlık Platformu</span>
               </div>
             </div>
-            <p className="small muted" style={{ maxWidth: 360, lineHeight: 1.9 }}>
-              MEB müfredatına uyumlu sorular, gerçek deneme deneyimi ve akıllı analizle LGS hazırlığını tek platformda topla.
+            <p className="small" style={{ maxWidth: 340, lineHeight: 1.9, color:"#334155" }}>
+              MEB uyumlu sorular, gerçek deneme deneyimi ve akıllı analizle LGS hazırlığını tek platformda topla.
             </p>
-            <div className="footer-durum"><span className="tanitim-canli-nokta" /> Platform aktif</div>
-            <div className="footer-sosyal">
-              <a href="https://www.meb.gov.tr" target="_blank" rel="noreferrer" aria-label="MEB" className="footer-sosyal-link">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 10l8-6 8 6v9H4z" stroke="var(--acc)" strokeWidth="1.8"/><path d="M9 19v-5h6v5" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-              </a>
-              <a href="mailto:destek@ega-lgs.local" aria-label="E-posta" className="footer-sosyal-link">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 6h16v12H4z" stroke="var(--acc)" strokeWidth="1.8"/><path d="m4 7 8 7 8-7" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-              </a>
-              <a href="/ogretmen/tanitim/" aria-label="Öğretmen Paneli" className="footer-sosyal-link">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 2.2-5 5-5s5 2 5 5M14 20c0-2.2 1.6-4 4-4s4 1.8 4 4" stroke="var(--acc)" strokeWidth="1.8"/></svg>
-              </a>
-            </div>
+          </div>
+
+          <div className="footer-kolon">
+            <b className="footer-baslik">Keşfet</b>
+            <Link href="/">Anasayfa</Link>
+            <a href="#canli-analiz">Canlı Analiz</a>
+            <Link href="/dersler/">Dersler</Link>
+            <a href="#ozellikler">Özellikler</a>
+            <a href="#sss">S.S.S.</a>
+          </div>
+
+          <div className="footer-kolon">
+            <b className="footer-baslik">Giriş / Paneller</b>
+            <Link href="/giris/">Öğrenci Girişi</Link>
+            <Link href="/ogretmen/">Öğretmen Anasayfası</Link>
+            <Link href="/ogretmen/giris/">Öğretmen Girişi</Link>
+            <button type="button" className="footer-link-btn" onClick={() => window.dispatchEvent(new CustomEvent("ega-modal", { detail: { tur: "uyelik", kayit: true } }))}>Üye Ol</button>
           </div>
 
           <div className="footer-kolon">
             <b className="footer-baslik">Platform</b>
-            <Link href="/dersler/">Dersler</Link>
             <Link href="/banka/">Test Çöz</Link>
-            <Link href="/meb/">MEB Kitapları</Link>
             <Link href="/denemeler/">Denemeler</Link>
-          </div>
-
-          <div className="footer-kolon">
-            <b className="footer-baslik">Öğrenci</b>
-            <Link href="/giris/">Giriş Yap</Link>
-            <Link href="/istatistik/">İlerleme Takibi</Link>
-            <Link href="/odevler/">Ödevlerim</Link>
-            <Link href="/profil/">Profil</Link>
-          </div>
-
-          <div className="footer-kolon">
-            <b className="footer-baslik">Öğretmen</b>
-            <Link href="/ogretmen/tanitim/">Panel Tanıtımı</Link>
-            <Link href="/ogretmen/giris/">Öğretmen Girişi</Link>
-            <span className="small muted" style={{ marginTop: 10, lineHeight: 1.8, display:"block" }}>Sınıf yönetimi, ödev atama ve öğrenci analizi.</span>
-          </div>
-
-          <div className="footer-kolon footer-cta-kutu">
-            <b className="footer-baslik">Hızlı Başlangıç</b>
-            <p className="small muted" style={{ lineHeight: 1.8, marginBottom: 14 }}>Hemen başla, hedef puanına planlı ilerle.</p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => window.dispatchEvent(new CustomEvent("ega-modal", { detail: { tur: "uyelik", kayit: true } }))}>Hemen Başla</button>
+            <Link href="/meb/">MEB Kitapları</Link>
+            <Link href="/istatistik/">İlerleme</Link>
           </div>
         </div>
 
         <div className="footer-alt">
-          <span className="small muted">© 2026 EGA LGS Hazırlık Platformu. Tüm hakları saklıdır.</span>
-          <span className="small muted">Puanlama MEB formülüne göre tahmini hesaplanır (doğru − yanlış/3).</span>
-          <button type="button" className="footer-yukari" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Yukarı çık">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 19V5m0 0-5 5m5-5 5 5" stroke="currentColor" strokeWidth="1.8"/></svg>
-          </button>
+          <span className="small">© 2026 Ega LGS. Tüm hakları saklıdır.</span>
+          <button type="button" className="footer-yukari" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Yukarı çık">↑</button>
         </div>
       </footer>
     </>

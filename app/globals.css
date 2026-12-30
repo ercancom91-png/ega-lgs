@@ -4617,10 +4617,30 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
   .ogt-alt{grid-column:2;max-width:none;padding:18px 28px 28px;}
 }
 
-/* ========================= GUEST NAV + LOGO GLOW ========================= */
-.brand-mark-glow{ background: transparent !important; border: 0 !important; box-shadow: none !important; width: 42px; height: 42px; padding: 0; }
-.brand-mark-glow svg{ display:block; filter: drop-shadow(0 0 10px rgba(255,212,0,.45)); transition: filter .2s ease, transform .2s ease; }
-.brand:hover .brand-mark-glow svg{ filter: drop-shadow(0 0 18px rgba(255,212,0,.75)); transform: scale(1.04); }
+/* ========================= LOGO (KARA TAHTA / KARE) ========================= */
+.brand-mark-board{
+  width: 42px; height: 42px; display:grid; place-items:center;
+  background: #111214 !important;
+  border: 2px solid #FFD400 !important;
+  box-shadow: 4px 4px 0 rgba(255,212,0,.18), inset 0 0 0 1px rgba(255,255,255,.04) !important;
+  position: relative; overflow:hidden;
+}
+.brand-mark-board::before{
+  content:""; position:absolute; inset:4px;
+  border:1px solid rgba(255,212,0,.18);
+  pointer-events:none;
+}
+.brand-mark-board::after{
+  content:""; position:absolute; left:-20%; top:-30%; width:70%; height:70%;
+  background: radial-gradient(circle, rgba(255,255,255,.10), transparent 65%);
+  pointer-events:none;
+}
+.brand-board-inner{
+  font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height:1;
+  color: #FFD400; text-shadow: 0 0 10px rgba(255,212,0,.25);
+  position:relative; z-index:1;
+}
+.brand:hover .brand-mark-board{ transform: translateY(-1px); box-shadow: 5px 5px 0 rgba(255,212,0,.28), inset 0 0 0 1px rgba(255,255,255,.06) !important; }
 .nav-links-misafir .nav-link{ color: var(--muted); }
 .nav-links-misafir .nav-link:hover{ color: var(--acc); }
 .nav-cta{ transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
@@ -4651,24 +4671,25 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
 /* ========================= SARI FOOTER ========================= */
 .footer.footer-sari{
   background:
-    radial-gradient(circle at 1px 1px, rgba(15,23,42,.06) 1px, transparent 1px),
-    linear-gradient(180deg, #FFD84A 0%, #FFD400 100%);
-  background-size: 18px 18px, auto;
-  border-top: 0;
-  color:#0F172A;
-  padding: 40px 0 18px;
+    linear-gradient(rgba(255,212,0,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,212,0,.04) 1px, transparent 1px),
+    #0B0B0D;
+  background-size: 28px 28px, 28px 28px, auto;
+  border-top: 2px solid #FFD400;
+  color:#F3F3F4;
+  padding: 44px 0 20px;
 }
 .footer.footer-sari .footer-ic{ grid-template-columns: minmax(0,1.1fr) repeat(3, minmax(0,.55fr)); gap: 28px; }
-.footer.footer-sari .footer-baslik{ color:#0F172A; font-size:14px; margin-bottom:10px; }
+.footer.footer-sari .footer-baslik{ color:#FFD400; font-size:13px; margin-bottom:10px; letter-spacing:.08em; text-transform:uppercase; }
 .footer.footer-sari .footer-kolon a,
-.footer.footer-sari .footer-link-btn{ color:#1E293B; font-size:14px; text-decoration:none; }
+.footer.footer-sari .footer-link-btn{ color:#D4D4D8; font-size:14px; text-decoration:none; }
 .footer.footer-sari .footer-kolon a:hover,
-.footer.footer-sari .footer-link-btn:hover{ color:#0F172A; text-decoration:underline; text-underline-offset:4px; transform:none; }
+.footer.footer-sari .footer-link-btn:hover{ color:#FFD400; text-decoration:none; transform:none; }
 .footer-link-btn{ background:transparent; border:0; padding:0; text-align:left; cursor:pointer; font:inherit; }
-.footer.footer-sari .footer-alt{ border-top:1px solid rgba(15,23,42,.18); color:#1E293B; }
-.footer.footer-sari .footer-alt .small{ color:#1E293B; }
-.footer.footer-sari .footer-yukari{ border-color: rgba(15,23,42,.28); color:#0F172A; background: rgba(255,255,255,.25); }
-.footer.footer-sari .footer-yukari:hover{ background: rgba(255,255,255,.45); transform: translateY(-2px); }
+.footer.footer-sari .footer-alt{ border-top:1px solid rgba(255,212,0,.2); color:#A8A8AE; }
+.footer.footer-sari .footer-alt .small{ color:#A8A8AE; }
+.footer.footer-sari .footer-yukari{ border-color: rgba(255,212,0,.35); color:#FFD400; background: transparent; }
+.footer.footer-sari .footer-yukari:hover{ background: rgba(255,212,0,.08); transform: translateY(-2px); }
 
 @media (max-width: 980px){
   .tanitim-ogretmen-cta-ic{ grid-template-columns: 1fr; }
@@ -4694,13 +4715,13 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
 
 /* ========================= FOOTER LISTE (SARI/SIYAH) ========================= */
 .footer-liste{ list-style:none; margin:0; padding:0; display:grid; gap:0; }
-.footer-liste li{ border-bottom:1px solid rgba(15,23,42,.14); }
+.footer-liste li{ border-bottom:1px solid rgba(255,255,255,.08); }
 .footer-liste li:last-child{ border-bottom:0; }
-.footer-liste a, .footer-liste .footer-link-btn{ display:block; padding:10px 0; color:#111827 !important; font-weight:600; }
-.footer-liste a:hover, .footer-liste .footer-link-btn:hover{ color:#000 !important; padding-left:4px; text-decoration:none !important; }
-.footer.footer-sari .footer-baslik{ color:#0B0F19; border-bottom:2px solid #0B0F19; padding-bottom:10px; margin-bottom:6px; display:inline-block; }
-.footer.footer-sari .footer-ic{ align-items:start; }
-.footer.footer-sari .brand-mark-glow svg{ filter: drop-shadow(0 0 8px rgba(15,23,42,.15)); }
+.footer-liste a, .footer-liste .footer-link-btn{ display:block; padding:10px 0; color:#D4D4D8 !important; font-weight:500; text-align:left; }
+.footer-liste a:hover, .footer-liste .footer-link-btn:hover{ color:#FFD400 !important; padding-left:4px; text-decoration:none !important; }
+.footer.footer-sari .footer-baslik{ color:#FFD400; border-bottom:1px solid rgba(255,212,0,.35); padding-bottom:10px; margin-bottom:6px; display:block; }
+.footer.footer-sari .footer-ic{ align-items:start; text-align:left; }
+
 
 
 @media (max-width: 900px){

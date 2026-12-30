@@ -151,26 +151,8 @@ export default function Nav() {
       <nav className="nav">
         <div className="nav-in">
           <Link href="/" className="brand" title="Ana sayfa" aria-label="EGA ana sayfa">
-            <span className="brand-mark brand-mark-glow" aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
-                <defs>
-                  <radialGradient id="egGlow" cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stopColor="#FFF3A3" />
-                    <stop offset="55%" stopColor="#FFD400" />
-                    <stop offset="100%" stopColor="#D9A800" />
-                  </radialGradient>
-                  <filter id="egGlowF" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="2.2" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-                <circle cx="20" cy="20" r="16" fill="rgba(255,212,0,0.10)" />
-                <circle cx="20" cy="20" r="12.5" stroke="rgba(255,212,0,0.35)" strokeWidth="1" />
-                <text x="20" y="26" textAnchor="middle" fontSize="24" fontFamily="Space Grotesk, Inter, sans-serif" fontWeight="800" fill="url(#egGlow)" filter="url(#egGlowF)">e</text>
-              </svg>
+            <span className="brand-mark brand-mark-board" aria-hidden="true">
+              <span className="brand-board-inner">E</span>
             </span>
             <span className="brand-txt">
               <strong>EGA</strong>

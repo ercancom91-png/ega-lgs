@@ -78,25 +78,15 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
         <div className="footer-ic">
           <div className="footer-marka">
             <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
-              <span className="brand-mark brand-mark-glow" aria-hidden="true">
-                <svg viewBox="0 0 40 40" width="42" height="42" fill="none">
-                  <defs>
-                    <radialGradient id="egGlowFtr" cx="35%" cy="30%" r="70%">
-                      <stop offset="0%" stopColor="#FFF3A3" />
-                      <stop offset="55%" stopColor="#FFD400" />
-                      <stop offset="100%" stopColor="#D9A800" />
-                    </radialGradient>
-                  </defs>
-                  <circle cx="20" cy="20" r="16" fill="rgba(15,23,42,0.08)" />
-                  <text x="20" y="26" textAnchor="middle" fontSize="24" fontFamily="Space Grotesk, Inter, sans-serif" fontWeight="800" fill="url(#egGlowFtr)">e</text>
-                </svg>
+              <span className="brand-mark brand-mark-board" aria-hidden="true">
+                <span className="brand-board-inner">E</span>
               </span>
               <div>
-                <b style={{ fontFamily:"var(--font-display)", fontSize:26, display:"block", lineHeight:1, color:"#0F172A" }}>EGA</b>
-                <span className="small" style={{color:"#334155"}}>LGS Hazırlık Platformu</span>
+                <b style={{ fontFamily:"var(--font-display)", fontSize:26, display:"block", lineHeight:1, color:"#FFD400" }}>EGA</b>
+                <span className="small" style={{color:"#B8B8BE"}}>LGS Hazırlık Platformu</span>
               </div>
             </div>
-            <p className="small" style={{ maxWidth: 340, lineHeight: 1.9, color:"#334155" }}>
+            <p className="small" style={{ maxWidth: 340, lineHeight: 1.9, color:"#A8A8AE" }}>
               MEB uyumlu sorular, gerçek deneme deneyimi ve akıllı analizle LGS hazırlığını tek platformda topla.
             </p>
           </div>

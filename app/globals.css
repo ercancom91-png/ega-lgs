@@ -1298,30 +1298,35 @@ section.giris-sayfa {
 }
 
 .eg-kayan {
-  margin-top: 20px;
+  margin-top: 0;
   overflow: hidden;
-  white-space: nowrap;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 10px 0;
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--muted-2);
-  animation: eg-kayan 26s linear infinite;
+  border-top: 2px solid #0F172A;
+  border-bottom: 2px solid #0F172A;
+  padding: 12px 0;
+  width: 100%;
+  max-width: 100%;
+  background: #FFD400;
 }
-.eg-kayan span {
+.eg-kayan-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: eg-kayan 28s linear infinite;
+}
+.eg-kayan-track span {
   display: inline-block;
   padding-right: 60px;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #0F172A;
 }
 @keyframes eg-kayan {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 .auth-mesaj {
@@ -4672,4 +4677,33 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 640px){
   .footer.footer-sari .footer-ic{ grid-template-columns: 1fr; }
   .tanitim-demo-metrik{ gap:10px; }
+}
+
+/* ========================= OGRETMEN SPOT (NELER SUNUYOR) ========================= */
+.tanitim-ogretmen-spot{
+  margin-top: 20px;
+  display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 0;
+  border:1px solid rgba(255,212,0,.28); background: linear-gradient(135deg, rgba(255,212,0,.10), rgba(18,18,20,.96) 45%);
+}
+.tanitim-ogretmen-spot-sol{ padding: 28px; border-right:1px solid var(--line); }
+.tanitim-ogretmen-spot-sag{ display:grid; }
+.tanitim-ogretmen-spot-kutu{ display:flex; gap:16px; align-items:flex-start; padding: 22px 24px; border-bottom:1px solid var(--line); }
+.tanitim-ogretmen-spot-kutu:last-child{ border-bottom:0; }
+.tanitim-ogretmen-spot-kutu b{ color:var(--acc); font-family:var(--font-display); font-size:18px; min-width:34px; }
+.tanitim-ogretmen-spot-kutu span{ color:var(--muted); line-height:1.7; font-size:14px; }
+
+/* ========================= FOOTER LISTE (SARI/SIYAH) ========================= */
+.footer-liste{ list-style:none; margin:0; padding:0; display:grid; gap:0; }
+.footer-liste li{ border-bottom:1px solid rgba(15,23,42,.14); }
+.footer-liste li:last-child{ border-bottom:0; }
+.footer-liste a, .footer-liste .footer-link-btn{ display:block; padding:10px 0; color:#111827 !important; font-weight:600; }
+.footer-liste a:hover, .footer-liste .footer-link-btn:hover{ color:#000 !important; padding-left:4px; text-decoration:none !important; }
+.footer.footer-sari .footer-baslik{ color:#0B0F19; border-bottom:2px solid #0B0F19; padding-bottom:10px; margin-bottom:6px; display:inline-block; }
+.footer.footer-sari .footer-ic{ align-items:start; }
+.footer.footer-sari .brand-mark-glow svg{ filter: drop-shadow(0 0 8px rgba(15,23,42,.15)); }
+
+
+@media (max-width: 900px){
+  .tanitim-ogretmen-spot{ grid-template-columns:1fr; }
+  .tanitim-ogretmen-spot-sol{ border-right:0; border-bottom:1px solid var(--line); }
 }

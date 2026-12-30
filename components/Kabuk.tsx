@@ -103,27 +103,33 @@ export default function Kabuk({ children }: { children: React.ReactNode }) {
 
           <div className="footer-kolon">
             <b className="footer-baslik">Keşfet</b>
-            <Link href="/">Anasayfa</Link>
-            <a href="#canli-analiz">Canlı Analiz</a>
-            <Link href="/dersler/">Dersler</Link>
-            <a href="#ozellikler">Özellikler</a>
-            <a href="#sss">S.S.S.</a>
+            <ul className="footer-liste">
+              <li><Link href="/">Anasayfa</Link></li>
+              <li><a href="#canli-analiz">Canlı Analiz</a></li>
+              <li><Link href="/dersler/">Dersler</Link></li>
+              <li><a href="#ozellikler">Özellikler</a></li>
+              <li><a href="#sss">S.S.S.</a></li>
+            </ul>
           </div>
 
           <div className="footer-kolon">
-            <b className="footer-baslik">Giriş / Paneller</b>
-            <Link href="/giris/">Öğrenci Girişi</Link>
-            <Link href="/ogretmen/">Öğretmen Anasayfası</Link>
-            <Link href="/ogretmen/giris/">Öğretmen Girişi</Link>
-            <button type="button" className="footer-link-btn" onClick={() => window.dispatchEvent(new CustomEvent("ega-modal", { detail: { tur: "uyelik", kayit: true } }))}>Üye Ol</button>
+            <b className="footer-baslik">Paneller</b>
+            <ul className="footer-liste">
+              <li><Link href="/giris/">Öğrenci Girişi</Link></li>
+              <li><Link href="/ogretmen/">Öğretmen Anasayfası</Link></li>
+              <li><Link href="/ogretmen/giris/">Öğretmen Girişi</Link></li>
+              <li><button type="button" className="footer-link-btn" onClick={() => window.dispatchEvent(new CustomEvent("ega-modal", { detail: { tur: "uyelik", kayit: true } }))}>Üye Ol / Giriş Yap</button></li>
+            </ul>
           </div>
 
           <div className="footer-kolon">
             <b className="footer-baslik">Platform</b>
-            <Link href="/banka/">Test Çöz</Link>
-            <Link href="/denemeler/">Denemeler</Link>
-            <Link href="/meb/">MEB Kitapları</Link>
-            <Link href="/istatistik/">İlerleme</Link>
+            <ul className="footer-liste">
+              <li><Link href="/banka/">Test Çöz</Link></li>
+              <li><Link href="/denemeler/">Denemeler</Link></li>
+              <li><Link href="/meb/">MEB Kitapları</Link></li>
+              <li><Link href="/istatistik/">İlerleme</Link></li>
+            </ul>
           </div>
         </div>
 

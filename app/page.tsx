@@ -596,27 +596,6 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      <section className="tanitim-ogretmen-cta" id="ogretmen-paneli">
-        <div className="panel panel-pad tanitim-ogretmen-cta-ic">
-          <div className="tanitim-ogretmen-cta-sol">
-            <p className="eyebrow">ÖĞRETMENLER İÇİN</p>
-            <h2 className="h-sec" style={{ marginTop: 10, fontSize: "clamp(28px,4vw,44px)" }}>Sınıfını tek panelden yönet.</h2>
-            <p className="small muted" style={{ marginTop: 12, lineHeight: 1.9, maxWidth: 640 }}>
-              Öğrenci ilerlemesini izle, ödev ve deneme ata, sınıf performansını tek ekranda gör. EGA öğretmen paneli, öğretmenlerin ikinci çalışma alanı.
-            </p>
-            <div className="row wrap" style={{ marginTop: 20, gap: 12 }}>
-              <Link href="/ogretmen/" className="btn btn-primary btn-lg">Öğretmen Ana Sayfasına Git →</Link>
-              <button type="button" className="btn btn-ghost" onClick={() => modalAc("uyelik")}>Öğretmen Girişi</button>
-            </div>
-          </div>
-          <div className="tanitim-ogretmen-cta-sag">
-            <div className="tanitim-ogretmen-mini"><span>▦</span><div><b>Sınıf Analizi</b><small>Canlı ilerleme görünümü</small></div></div>
-            <div className="tanitim-ogretmen-mini"><span>☰</span><div><b>Ödev & Deneme</b><small>Dakikalar içinde atama</small></div></div>
-            <div className="tanitim-ogretmen-mini"><span>◉</span><div><b>Öğrenci Takibi</b><small>Kişiye özel görünürlük</small></div></div>
-          </div>
-        </div>
-      </section>
-
       <section className="tanitim-ozellikler" id="ozellikler">
         <div className="tanitim-bolum-baslik">
           <h2 className="h-sec" style={{ marginTop: 10 }}>Neler sunuyor?</h2>
@@ -629,6 +608,23 @@ export default function AnaSayfa() {
               <p className="small muted hover-card-aciklama" style={{ lineHeight: 1.75 }}>{o.metin}</p>
             </div>
           ))}
+        </div>
+
+        <div className="tanitim-ogretmen-spot" id="ogretmen-paneli">
+          <div className="tanitim-ogretmen-spot-sol">
+            <span className="pill" style={{marginBottom:12, display:"inline-flex"}}>ÖĞRETMEN PANELİ</span>
+            <h3 style={{margin:"0 0 10px", fontFamily:"var(--font-display)", fontSize:"clamp(24px,3vw,36px)", lineHeight:1.15}}>Sınıfını yönet. Öğrencini anla.</h3>
+            <p className="small muted" style={{lineHeight:1.9, maxWidth:560}}>Ödev ata, deneme sonucu gör, sınıf performansını tek panelden takip et. Öğretmenler için ayrı bir ana sayfa.</p>
+            <div className="row wrap" style={{marginTop:18, gap:10}}>
+              <Link href="/ogretmen/" className="btn btn-primary">Öğretmen Ana Sayfasına Git →</Link>
+              <button type="button" className="btn btn-ghost" onClick={() => modalAc("uyelik")}>Öğretmen Girişi</button>
+            </div>
+          </div>
+          <div className="tanitim-ogretmen-spot-sag">
+            <div className="tanitim-ogretmen-spot-kutu"><b>01</b><span>Sınıf oluştur, kodla öğrenci ekle.</span></div>
+            <div className="tanitim-ogretmen-spot-kutu"><b>02</b><span>Ödev ve deneme atayın, teslimi izleyin.</span></div>
+            <div className="tanitim-ogretmen-spot-kutu"><b>03</b><span>Konu eksiğini görün, aksiyon alın.</span></div>
+          </div>
         </div>
       </section>
 
@@ -720,13 +716,39 @@ export default function AnaSayfa() {
             )}
           </div>
           <div className="tanitim-demo-sag">
-            <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Öğrencini bir bakışta anla.</h3>
-            <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Eksik konular, deneme trendi ve kişiselleştirilmiş ödev önerileri tek panelde.</p>
-            <div className="stack" style={{ gap: 8, marginTop: 16 }}>
-              <span className="small muted">• Konu bazlı başarı analizi</span>
-              <span className="small muted">• Deneme net/puan takibi</span>
-              <span className="small muted">• Otomatik ödev ve sınav önerisi</span>
-            </div>
+            {demoSekme === "genel" && (
+              <>
+                <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Tüm ilerleme tek ekranda.</h3>
+                <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Öğrencinin puanı, çözüm sayısı ve hedefe uzaklığı tek bakışta görünür. Günlük çalışma dağılmadan net bir yön kazanır.</p>
+                <div className="stack" style={{ gap: 8, marginTop: 16 }}>
+                  <span className="small muted">• Tahmini puan ve hedef takibi</span>
+                  <span className="small muted">• Çözülen soru ve net özeti</span>
+                  <span className="small muted">• Haftalık gelişim göstergesi</span>
+                </div>
+              </>
+            )}
+            {demoSekme === "konu" && (
+              <>
+                <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Eksik konu hemen ortaya çıkar.</h3>
+                <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Hangi derste hangi konuda zorlandığını renkli analizle gör. Zamanı güçlü konulara değil, gerçek ihtiyaca ayır.</p>
+                <div className="stack" style={{ gap: 8, marginTop: 16 }}>
+                  <span className="small muted">• Konu bazlı başarı yüzdesi</span>
+                  <span className="small muted">• Öncelikli tekrar önerisi</span>
+                  <span className="small muted">• Zayıf/güçlü konu ayrımı</span>
+                </div>
+              </>
+            )}
+            {demoSekme === "deneme" && (
+              <>
+                <h3 style={{marginTop:0, fontFamily:"var(--font-display)", fontSize:28}}>Deneme trendini adım adım izle.</h3>
+                <p className="small muted" style={{marginTop:10, lineHeight:1.8}}>Her deneme sonucu grafiğe işlenir. Yükselişi, düşüşü ve kırılma noktalarını görerek bir sonraki denemeye daha hazır gir.</p>
+                <div className="stack" style={{ gap: 8, marginTop: 16 }}>
+                  <span className="small muted">• Deneme puanı geçmişi</span>
+                  <span className="small muted">• Net/artış karşılaştırması</span>
+                  <span className="small muted">• Son performans özeti</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
